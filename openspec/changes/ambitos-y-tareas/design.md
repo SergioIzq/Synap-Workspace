@@ -41,7 +41,7 @@ El borrado de `areas` está restringido (`ON DELETE RESTRICT` desde `tasks` y de
 - `ReminderMessage` añade título de tarea y ruta de ancestros (consulta recursiva al construir el mensaje) y el enlace `/{base}/tareas/{id}`. Los botones no cambian.
 
 ### D6. API REST
-`/api/areas` (CRUD, `POST {id}/move`, `POST {id}/archive`, `POST {id}/restore`, `GET tree`, `GET archived`), `/api/areas/{id}/tasks?includeDescendants=`, `/api/tasks/{id}` (CRUD, `PATCH status`, `POST move`), `/api/tasks/{id}/checklist` (añadir, `PUT {itemId}`, `DELETE {itemId}`, `PUT order`). Todo filtrado por el `user_id` del token; un id ajeno devuelve 404.
+`/api/areas` (CRUD, `POST {id}/move`, `POST {id}/archive`, `POST {id}/restore`, `GET tree`, `GET archived`), `/api/areas/{id}/tasks?includeDescendants=`, `/api/tasks?dueFrom=&dueTo=` (tareas por fecha límite para la vista Calendario, ver D9), `/api/tasks/{id}` (CRUD, `PATCH status`, `POST move`), `/api/tasks/{id}/checklist` (añadir, `PUT {itemId}`, `DELETE {itemId}`, `PUT order`). Todo filtrado por el `user_id` del token; un id ajeno devuelve 404.
 
 ### D7. Frontend
 Feature `features/areas` con `AreasStore` (árbol, expandidos en `localStorage`) y `TasksStore` por elemento. Árbol con `p-tree` de PrimeNG en el layout lateral; en móvil, página `/ambitos`. Rutas `/ambitos/:id` y `/tareas/:id`. Tablero y reordenación de checklist con `@angular/cdk/drag-drop` (ya es dependencia directa). Color y icono de conjuntos cerrados definidos en el front y validados en el back.
@@ -49,7 +49,12 @@ Feature `features/areas` con `AreasStore` (árbol, expandidos en `localStorage`)
 ### D8. Calendarios y ámbitos: el vínculo llega en `vista-hoy`
 `calendar-store-and-view` (#17) clasifica cada calendario como Personal o Trabajo. **Decisión tomada:** esa clasificación es provisional y en `vista-hoy` se sustituirá por ligar cada calendario a un ámbito de este change. Por eso aquí `areas` no tiene relación con `calendars` ni se crea ningún ámbito automático. Ojo con los nombres: ese código llama «ámbito» a su clasificación (`CalendarScope`, `scope`); se renombrará al hacer la sustitución, y aquí no se reutilizan esos nombres.
 
-Integración con #17: los dos changes añaden una migración EF y una entrada de navegación. El que se integre segundo regenera su migración sobre la del otro, y su delta de `web-experience` lista «Notas, Calendario, Ámbitos, Asistente, Ajustes».
+Integración con #17: los dos changes añaden una migración EF y una entrada de navegación. El que se integre segundo regenera su migración sobre la del otro, y su delta de `web-experience` lista «Notas, Calendario, Ámbitos, Asistente, Ajustes». #17 ya está en `develop`, así que este change es el segundo.
+
+### D9. Tareas en la vista Calendario
+`GET /api/tasks?dueFrom=&dueTo=` devuelve las tareas del usuario con `due_date` en el intervalo (como mucho 62 días, el mismo límite que `GET api/calendar/events`), en cualquier estado, excluyendo las de elementos archivados o con un ancestro archivado con la misma CTE de D3. Cada tarea lleva `id`, `title`, `status`, `dueDate`, `areaId`, el nombre de su elemento y su color efectivo (heredado si no tiene propio). Índice en `tasks(due_date)`; el filtro por usuario llega a través de `areas`.
+En el front, `CalendarStore` añade una segunda fuente de FullCalendar que pide ese intervalo al cambiar de rango: eventos `allDay` con `editable: false`, clase propia (hechas tachadas, vencidas resaltadas) y `eventClick` que navega a `/tareas/:id`. El interruptor «Mostrar tareas» se guarda en `localStorage` junto a los calendarios ocultos. Las tareas no pasan por el selector Personal/Trabajo porque no tienen esa clasificación.
+*Fuera de este change:* recordatorios en el calendario, y filtrar la vista por ámbito, que encaja con ligar calendarios a ámbitos en `vista-hoy` (D8).
 
 ## Risks / Trade-offs
 
