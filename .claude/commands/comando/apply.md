@@ -38,14 +38,14 @@ Invoca `opsx:apply` mediante la **Skill tool**, pasando el nombre del change. Si
 Al acabar o pausar el bucle, para cada repo afectado que tenga `revision_docs` en `workspace.yaml`, ejecuta `git -C "<ruta>" status --short` y selecciona los ficheros tocados a los que aplica esa regla.
 
 - Si no hay ninguno, omite la revisión.
-- Si hay, muestra la regla y pregunta mediante AskUserQuestion si desea revisarla ahora o dejarla para `/montrel:pull-request`.
+- Si hay, muestra la regla y pregunta mediante AskUserQuestion si desea revisarla ahora o dejarla para `/comando:pull-request`.
 - Si acepta, corrige solo la documentación que no cumpla la regla o no describa el comportamiento real.
 
 ## Reglas
 
-- No hagas commit desde apply; el código se comitea por repo en `/montrel:pull-request`.
+- No hagas commit desde apply; el código se comitea por repo en `/comando:pull-request`.
 - Nunca registres secretos de producción ni de staging.
-- Si la implementación revela un problema de diseño, para y sugiere `/montrel:update`.
+- Si la implementación revela un problema de diseño, para y sugiere `/comando:update`.
 - Los comentarios y la interfaz/documentación van en español.
 - Para localizar código usa primero `graphify query` si existe `graphify-out/graph.json` y graphify está instalado; si no, busca con grep y lee ficheros. Nunca ejecutes `graphify update` en los repos de código.
-- Al terminar, indica que el siguiente paso es `/montrel:pull-request` en cada repo afectado, y que `/montrel:graph` refresca el grafo unificado.
+- Al terminar, indica que el siguiente paso es `/comando:pull-request` en cada repo afectado, y que `/comando:graph` refresca el grafo unificado.

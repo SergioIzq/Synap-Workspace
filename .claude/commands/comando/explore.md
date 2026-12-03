@@ -48,9 +48,9 @@ git -C "<ruta>" rev-list --left-right --count HEAD...origin/<rama-actual>
 
 Si existe `graphify-out/graph.json` en este repo, úsalo para localizar código antes de buscar con grep: `graphify query "<pregunta>"`, `graphify path "<A>" "<B>"` o `graphify explain "<concepto>"`. El campo `repo` de cada nodo indica de qué repo viene.
 
-Si no existe, o si algún repo del paso 2 se actualizó después de la fecha del grafo, recomienda ejecutar `/montrel:graph` y continúa sin él. No regeneres el grafo desde este wrapper.
+Si no existe, o si algún repo del paso 2 se actualizó después de la fecha del grafo, recomienda ejecutar `/comando:graph` y continúa sin él. No regeneres el grafo desde este wrapper.
 
-Si `graphify --version` y `python -m graphify --version` fallan, graphify no está instalado: díselo al usuario, indica que `/montrel:graph` ofrece instalarlo y continúa buscando con grep y leyendo ficheros. No instales nada desde este wrapper.
+Si `graphify --version` y `python -m graphify --version` fallan, graphify no está instalado: díselo al usuario, indica que `/comando:graph` ofrece instalarlo y continúa buscando con grep y leyendo ficheros. No instales nada desde este wrapper.
 
 ## Paso 4 — delegar exploración
 

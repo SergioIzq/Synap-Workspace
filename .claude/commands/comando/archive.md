@@ -8,7 +8,7 @@ tags: [workflow, archive, montrel]
 
 Archiva un change implementado, abre sus pull requests contra `ramas.integracion` (una por cada repo de código con cambios y otra para este repo de specs) y cierra el issue o work item del change.
 
-**Wrapper fino:** el paso 1 decide sin preguntar qué repos tienen cambios; el paso 2 delega el archivado en `/opsx:archive`; los pasos 3 y 5 delegan cada PR en `/montrel:pull-request` en modo archive; el paso 4 propone el commit confirmado de este repo (nunca en una rama protegida); el paso 6 cierra el issue o work item.
+**Wrapper fino:** el paso 1 decide sin preguntar qué repos tienen cambios; el paso 2 delega el archivado en `/opsx:archive`; los pasos 3 y 5 delegan cada PR en `/comando:pull-request` en modo archive; el paso 4 propone el commit confirmado de este repo (nunca en una rama protegida); el paso 6 cierra el issue o work item.
 
 **Entrada:** nombre opcional del change, que se pasa a `/opsx:archive`.
 
@@ -33,7 +33,7 @@ Anota el change y el destino. Si `/opsx:archive` falla o se cancela, detente: no
 
 ## Paso 3 — PRs de los repos de código
 
-Para cada repo incluido en el paso 1, en el orden de `workspace.yaml`, invoca `montrel:pull-request` con la **Skill tool** y estos argumentos:
+Para cada repo incluido en el paso 1, en el orden de `workspace.yaml`, invoca `comando:pull-request` con la **Skill tool** y estos argumentos:
 
 ```text
 <id> <rama> --base <base> --modo-archive
@@ -86,7 +86,7 @@ Si el usuario rechaza, no modifiques el índice ni hagas commit; muestra el mens
 
 ## Paso 5 — PR del repo de specs
 
-Solo si se creó el commit, invoca `montrel:pull-request` con la **Skill tool** y los argumentos `specs <rama> --base <base> --modo-archive`. Anota su número y URL.
+Solo si se creó el commit, invoca `comando:pull-request` con la **Skill tool** y los argumentos `specs <rama> --base <base> --modo-archive`. Anota su número y URL.
 
 ## Paso 6 — cerrar el issue o work item
 
@@ -111,5 +111,5 @@ Tabla final `repo → PR (número y URL) / sin cambios / fallo`, incluido `specs
 - Elimina `commit_msg.txt` y `<tmp>/issue-cierre.md` después del intento, tanto si confirma como si cancela o falla: `Remove-Item ".\commit_msg.txt" -ErrorAction SilentlyContinue`.
 - No se abre ninguna PR ni se cierra el issue si el archivado falla o se cancela.
 - La selección de repos es automática; los commits, el texto de cada PR y el cierre del issue siguen requiriendo confirmación explícita.
-- Este wrapper solo comitea en este repo de specs; los commits de los repos de código los hace `/montrel:pull-request`.
+- Este wrapper solo comitea en este repo de specs; los commits de los repos de código los hace `/comando:pull-request`.
 - Nunca mergees ninguna PR desde este wrapper.

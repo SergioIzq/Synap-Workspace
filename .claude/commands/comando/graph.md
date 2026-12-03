@@ -1,9 +1,9 @@
 ---
-name: "MONTREL Azure: Graph"
+name: "MONTREL: Graph"
 description: "Construir el grafo graphify unificado de todos los repos de código del workspace"
 allowed-tools: Bash(graphify:*), Bash(python:*), Bash(py:*), Bash(git:*), AskUserQuestion
 category: Workflow
-tags: [workflow, graphify, montrel, azure-devops]
+tags: [workflow, graphify, montrel]
 ---
 
 Construye `graphify-out/graph.json` en este repo: un grafo unificado de los repos de `workspace.yaml`. Es un artefacto local (está en `.gitignore`). **Nunca modifica nada en los repos de código.**
@@ -18,10 +18,10 @@ Requisitos: **Python ≥ 3.10** y **graphify ≥ 0.9.80** (paquete PyPI `graphif
 Si falta algo, muestra qué falta y pregunta mediante AskUserQuestion:
 
 - **Instalar ahora.** Antes de cada instalación muestra el comando exacto y espera confirmación:
-  - Python: `winget install -e --id Python.Python.3.12`. Después, el usuario debe abrir una terminal nueva y volver a ejecutar `/montrel-azure:graph`, porque el `PATH` no se refresca en esta sesión; para aquí.
+  - Python: `winget install -e --id Python.Python.3.12`. Después, el usuario debe abrir una terminal nueva y volver a ejecutar `/comando:graph`, porque el `PATH` no se refresca en esta sesión; para aquí.
   - graphify: `python -m pip install --user --upgrade "graphifyy>=0.9.80"`. Comprueba de nuevo con el punto 2 y continúa.
 - **Ver instrucciones.** Muestra esos mismos comandos para que los ejecute él, y para.
-- **Continuar sin grafo.** Para aquí, sin error. El resto del flujo `/montrel-azure:*` funciona sin grafo, buscando con grep y leyendo ficheros, y los hooks `graphify hook-guard` no hacen nada si graphify no está instalado.
+- **Continuar sin grafo.** Para aquí, sin error. El resto del flujo `/comando:*` funciona sin grafo, buscando con grep y leyendo ficheros, y los hooks `graphify hook-guard` no hacen nada si graphify no está instalado.
 
 Nunca instales nada sin confirmación explícita, ni con `sudo` ni como administrador.
 
@@ -66,4 +66,4 @@ Muestra una tabla `id → modo → nodos → fecha`, el total de nodos y aristas
 
 - Nunca escribas en los repos de código: ni `graphify update`, ni `graphify extract` sin `--out`, ni `graphify hook install` en ellos.
 - No uses `extract` sin `--code-only`: la extracción semántica requiere un LLM y una API key.
-- Ejecuta este comando después de `/montrel-azure:apply` o cuando `/montrel-azure:explore` avise de que falta el grafo o está desactualizado.
+- Ejecuta este comando después de `/comando:apply` o cuando `/comando:explore` avise de que falta el grafo o está desactualizado.

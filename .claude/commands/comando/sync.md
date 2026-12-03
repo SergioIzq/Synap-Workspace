@@ -16,7 +16,7 @@ Sincroniza los delta specs de un change con las specs principales de este repo.
 
 1. Si falta el nombre o es ambiguo, ejecuta `openspec list --json` y pregunta mediante AskUserQuestion. No adivines ni auto-selecciones.
 2. Usa la **Skill tool** para invocar `opsx:sync`, pasando el change resuelto. Sigue sus instrucciones hasta el final.
-3. Anota las specs realmente modificadas o creadas; `/montrel:archive` las necesitará para el commit.
+3. Anota las specs realmente modificadas o creadas; `/comando:archive` las necesitará para el commit.
 
 ## Reglas
 

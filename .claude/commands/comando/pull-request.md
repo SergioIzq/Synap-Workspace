@@ -13,10 +13,10 @@ lo que realmente ha cambiado — aplicando de principio a fin las convenciones d
 **Este comando no delega en ningún otro**: contiene toda la lógica, mecánica de Git/GitHub/Azure DevOps
 incluida.
 
-**Entrada**: opcionalmente el repo y/o la rama origen tras `/montrel:pull-request` (p. ej.
-`/montrel:pull-request <id> feature/<change>`). Si se omiten, se preguntan como se describe en los pasos 0 y 3.
+**Entrada**: opcionalmente el repo y/o la rama origen tras `/comando:pull-request` (p. ej.
+`/comando:pull-request <id> feature/<change>`). Si se omiten, se preguntan como se describe en los pasos 0 y 3.
 
-**Modo archive** (`<id> <rama> --base <base> --modo-archive`): lo usa `/montrel:archive`, que ya ha
+**Modo archive** (`<id> <rama> --base <base> --modo-archive`): lo usa `/comando:archive`, que ya ha
 decidido el repo, la rama origen y la base. En este modo:
 
 - Pasos 0, 3 y 6: usa los valores recibidos sin preguntar ni mostrar la lista de ramas.
@@ -197,7 +197,7 @@ decidido el repo, la rama origen y la base. En este modo:
      archivado o activo cuyo nombre coincida con el de la rama (`feature/<change>`) o esté referenciado en
      los mensajes de commit. Si el `proposal.md` empieza con `Seguimiento: <ref>`, termina el cuerpo con
      `Refs <ref>` (seguimiento `github`) o con `<ref>` (`azure-boards`), para que la plataforma vincule la PR.
-     En los repos de código nunca uses `Closes`/`Fixes`: el issue lo cierra `/montrel:archive` tras abrir las PRs. Si lo encuentras, lee su `proposal.md` (razón → Motivo) y `design.md`/`tasks.md`
+     En los repos de código nunca uses `Closes`/`Fixes`: el issue lo cierra `/comando:archive` tras abrir las PRs. Si lo encuentras, lee su `proposal.md` (razón → Motivo) y `design.md`/`tasks.md`
      (enfoque tomado → Descripción). **Si no hay ningún change que coincida**, derívalos directamente de
      los mensajes de commit y del diff, y dilo explícitamente: son una inferencia, no una razón verificada
      — no la disfraces de otra cosa.

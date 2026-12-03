@@ -29,11 +29,11 @@ Propón un nuevo change de OpenSpec para el cliente de `workspace.yaml` y genera
    - Si el change toca comportamiento existente que aún no tiene spec, descríbelo como `ADDED` con el comportamiento resultante.
 5. Usa TodoWrite para seguir el progreso de los artefactos.
 6. Con `github` y `<ref>`, pregunta mediante AskUserQuestion si actualizar el issue: comentario con la ruta del change (`openspec/changes/<change>/`) y etiqueta `etiquetas.propuesta` en lugar de `etiquetas.idea` (`gh issue comment <n> --repo <repo> --body-file <fichero>` y `gh issue edit <n> --repo <repo> --add-label <propuesta> --remove-label <idea>`). Si la etiqueta no existe en el repo, avisa y no la crees.
-7. Anota el nombre del change, su ruta y `<ref>`; indica que el siguiente paso es `/montrel:apply <change>`.
+7. Anota el nombre del change, su ruta y `<ref>`; indica que el siguiente paso es `/comando:apply <change>`.
 
 ## Reglas
 
 - Los artefactos se redactan en español; no se escribe código de negocio.
 - Si el change ya existe, pregunta si continuar el existente o crear otro; no lo sobrescribas.
 - Si `/opsx:propose` falla, detente y muestra el error; no suplas su lógica a mano.
-- Si algún repo afectado tiene `revision_docs` en `workspace.yaml`, comunica que `/montrel:apply` y `/montrel:pull-request` revisarán esa regla en los ficheros tocados.
+- Si algún repo afectado tiene `revision_docs` en `workspace.yaml`, comunica que `/comando:apply` y `/comando:pull-request` revisarán esa regla en los ficheros tocados.
