@@ -1,0 +1,140 @@
+## Purpose
+
+Da estructura a la vida del usuario: ámbitos como «Montrel» o «Universidad» que contienen elementos anidados a cualquier profundidad (clientes, proyectos, años, asignaturas…), de los que cuelgan sus tareas y sus notas, y que la web muestra como un árbol navegable.
+
+## ADDED Requirements
+
+### Requirement: Un ámbito es un elemento raíz con niveles sugeridos
+El sistema SHALL permitir a un usuario autenticado crear ámbitos, que son elementos sin padre. Cada ámbito SHALL poder definir opcionalmente una lista ordenada de nombres de nivel (como máximo 10, cada uno no vacío y de 40 caracteres como máximo), donde el nivel N nombra el tipo de los elementos que están a N pasos del ámbito. Los niveles SHALL ser solo una sugerencia: nunca SHALL impedir crear un elemento a una profundidad sin nombre de nivel ni con un tipo distinto del sugerido. Los niveles de un ámbito SHALL poder editarse en cualquier momento sin cambiar el tipo de los elementos ya creados.
+
+#### Scenario: Ámbito con niveles
+- **WHEN** un usuario crea el ámbito «Universidad» con los niveles «Año», «Cuatrimestre» y «Asignatura»
+- **THEN** el ámbito queda guardado como elemento raíz con esos tres niveles en ese orden
+
+#### Scenario: Ámbito sin niveles
+- **WHEN** un usuario crea el ámbito «Casa» sin niveles
+- **THEN** el ámbito queda guardado y sus hijos se crean sin tipo sugerido
+
+#### Scenario: Demasiados niveles
+- **WHEN** un usuario define 11 niveles para un ámbito
+- **THEN** el sistema lo rechaza con un mensaje en español que indica el máximo, y no guarda nada
+
+#### Scenario: Editar niveles no cambia lo existente
+- **WHEN** un usuario cambia el nivel 1 de «Montrel» de «Cliente» a «Cuenta»
+- **THEN** los elementos ya creados conservan el tipo «Cliente» y los nuevos hijos directos del ámbito sugieren «Cuenta»
+
+### Requirement: Elementos anidados a cualquier profundidad
+El sistema SHALL permitir crear un elemento como hijo de cualquier elemento no archivado del mismo usuario, sin límite de profundidad. Cada elemento SHALL tener un nombre no vacío de 100 caracteres como máximo, único entre sus hermanos sin distinguir mayúsculas ni acentos; un tipo opcional de 40 caracteres como máximo; un color de una paleta fija y un icono de un conjunto fijo, ambos opcionales. Al crear un hijo, el sistema SHALL proponer como tipo el nombre de nivel del ámbito que corresponde a su profundidad, si existe; el usuario SHALL poder cambiarlo o dejarlo vacío. Un elemento sin color ni icono SHALL mostrarse con los de su ancestro más cercano que los tenga.
+
+#### Scenario: Hijo con tipo sugerido
+- **WHEN** un usuario crea un hijo directo de «Montrel», cuyo nivel 1 es «Cliente»
+- **THEN** el formulario propone «Cliente» como tipo y, si el usuario lo acepta, el elemento se guarda con ese tipo
+
+#### Scenario: Tipo distinto al sugerido
+- **WHEN** un usuario crea un hijo directo de «Montrel» con el tipo «Interno»
+- **THEN** el elemento se guarda con el tipo «Interno»
+
+#### Scenario: Profundidad sin nivel definido
+- **WHEN** un usuario crea un elemento a una profundidad para la que el ámbito no tiene nombre de nivel
+- **THEN** el elemento se crea sin tipo sugerido
+
+#### Scenario: Nombre repetido entre hermanos
+- **WHEN** un usuario crea un hijo llamado «acme» en un elemento que ya tiene un hijo «ACME»
+- **THEN** el sistema lo rechaza con un mensaje en español y no guarda nada
+
+#### Scenario: Color heredado
+- **WHEN** un elemento sin color es hijo de un ámbito de color verde
+- **THEN** la web lo muestra en verde
+
+### Requirement: Editar y mover elementos
+El sistema SHALL permitir cambiar el nombre, el tipo, el color y el icono de un elemento, y moverlo bajo otro elemento no archivado del mismo usuario, de cualquier ámbito, o convertirlo en ámbito. Mover un elemento SHALL llevar consigo todo su subárbol, sus tareas y sus notas. El sistema SHALL rechazar mover un elemento bajo sí mismo o bajo uno de sus descendientes, y cualquier cambio que deje dos hermanos con el mismo nombre.
+
+#### Scenario: Proyecto movido a otro cliente
+- **WHEN** un usuario mueve el proyecto «Web» del cliente «ACME» al cliente «Globex»
+- **THEN** «Web», sus descendientes, sus tareas y sus notas aparecen bajo «Globex» y ya no bajo «ACME»
+
+#### Scenario: Movimiento cíclico
+- **WHEN** un usuario intenta mover «Montrel» bajo uno de sus propios descendientes
+- **THEN** el sistema lo rechaza con un mensaje en español y el árbol no cambia
+
+### Requirement: Archivar y restaurar elementos
+El sistema SHALL permitir archivar y restaurar cualquier elemento. Archivar un elemento SHALL ocultar del árbol ese elemento y todo su subárbol, y sus tareas SHALL dejar de contar como pendientes en los contadores de sus ancestros; nada SHALL borrarse. Un elemento archivado y su contenido SHALL seguir siendo consultables desde una vista de archivados. Restaurar un elemento SHALL devolverlo, con su subárbol, a su sitio en el árbol. No SHALL poder crearse un elemento ni una tarea dentro de un elemento archivado o de un descendiente suyo.
+
+#### Scenario: Asignatura archivada
+- **WHEN** un usuario archiva la asignatura «Cálculo», que tiene 2 tareas por hacer
+- **THEN** «Cálculo» desaparece del árbol, el contador de su cuatrimestre baja en 2 y las tareas siguen existiendo
+
+#### Scenario: Restaurar
+- **WHEN** un usuario restaura «Cálculo» desde la vista de archivados
+- **THEN** vuelve a aparecer bajo su cuatrimestre con sus tareas y el contador vuelve a incluirlas
+
+#### Scenario: Crear dentro de un archivado
+- **WHEN** un usuario intenta crear una tarea en un elemento archivado
+- **THEN** el sistema lo rechaza con un mensaje en español
+
+### Requirement: Borrar un elemento vacío
+El sistema SHALL permitir borrar un elemento solo cuando no tiene hijos ni tareas, archivados o no; en otro caso SHALL rechazarlo con un mensaje en español que sugiera archivarlo. Al borrar un elemento, las notas que colgaban de él SHALL conservarse sin elemento.
+
+#### Scenario: Elemento con contenido
+- **WHEN** un usuario intenta borrar un cliente que tiene proyectos
+- **THEN** el sistema lo rechaza indicando que tiene contenido y que puede archivarse
+
+#### Scenario: Elemento vacío con notas
+- **WHEN** un usuario borra un elemento sin hijos ni tareas del que cuelga una nota
+- **THEN** el elemento desaparece y la nota sigue existiendo sin elemento
+
+### Requirement: Contadores de pendientes y progreso por elemento
+Para cada elemento no archivado, el sistema SHALL informar del número de tareas pendientes (por hacer o en curso) y del número de tareas hechas y totales, contando las del propio elemento y las de todos sus descendientes no archivados. Los contadores SHALL reflejar cualquier cambio de tareas o elementos en cuanto el usuario vuelve a consultar el árbol.
+
+#### Scenario: Pendientes agregados
+- **WHEN** el proyecto «Web» tiene 2 tareas por hacer y 1 hecha, y el proyecto «App», hermano suyo, 1 en curso
+- **THEN** su cliente muestra 3 pendientes y un progreso de 1 de 4
+
+#### Scenario: Tarea completada
+- **WHEN** el usuario marca como hecha una tarea pendiente de «Web»
+- **THEN** «Web» y todos sus ancestros muestran un pendiente menos
+
+### Requirement: Los ámbitos nunca cruzan usuarios
+Todo elemento SHALL ser leído, cambiado, movido, archivado o borrado solo por el usuario que lo posee. Un identificador de elemento de otro usuario SHALL tratarse como si no existiera, también cuando se usa como padre o destino. Borrar un usuario SHALL borrar todos sus elementos.
+
+#### Scenario: Elemento ajeno
+- **WHEN** un usuario intenta leer o mover un elemento de otro usuario
+- **THEN** el sistema responde como si no existiera y el elemento no cambia
+
+#### Scenario: Padre ajeno
+- **WHEN** un usuario crea un elemento indicando como padre un elemento de otro usuario
+- **THEN** el sistema lo rechaza como padre inexistente y no guarda nada
+
+#### Scenario: Usuario borrado
+- **WHEN** se borra la cuenta de un usuario
+- **THEN** se borran todos sus ámbitos y elementos
+
+### Requirement: [FRONT] Árbol lateral de ámbitos
+La web SHALL mostrar los ámbitos no archivados del usuario como un árbol desplegable en el panel lateral en pantallas de 768px o más, y en una página «Ámbitos» accesible desde la navegación en pantallas más estrechas. Cada nodo SHALL mostrar su icono, su color, su nombre y su número de tareas pendientes cuando es mayor que cero. El árbol SHALL recordar en ese dispositivo qué nodos están desplegados, SHALL marcar el elemento abierto y SHALL permitir crear un ámbito y crear un hijo desde cualquier nodo.
+
+#### Scenario: Árbol en escritorio
+- **WHEN** un usuario con los ámbitos «Montrel» y «Universidad» abre la web en una pantalla de 1280px
+- **THEN** el panel lateral muestra ambos ámbitos con sus contadores y puede desplegarlos hasta cualquier profundidad
+
+#### Scenario: Despliegue recordado
+- **WHEN** un usuario despliega «Montrel» y recarga la página
+- **THEN** «Montrel» sigue desplegado
+
+#### Scenario: Móvil
+- **WHEN** un usuario abre la web en una pantalla de 375px
+- **THEN** llega al árbol desde la navegación inferior y la página no requiere desplazamiento horizontal
+
+### Requirement: [FRONT] Página de elemento
+La web SHALL ofrecer una página por elemento con su ruta de ancestros navegable, su nombre, tipo, color e icono; sus hijos no archivados como tarjetas con nombre, tipo, pendientes y una barra de progreso de tareas hechas sobre totales; sus tareas (spec `tareas`); y las notas que cuelgan directamente de él, que abren la nota al pulsarlas. Desde la página SHALL poderse editar, mover, archivar o borrar el elemento, y crear un hijo, una tarea o una nota ya asignada a él.
+
+#### Scenario: Página de un cliente
+- **WHEN** un usuario abre el cliente «ACME», que tiene los proyectos «Web» y «App»
+- **THEN** ve la ruta «Montrel › ACME», dos tarjetas con el progreso de cada proyecto, las tareas de «ACME» y sus notas
+
+#### Scenario: Nota creada desde un elemento
+- **WHEN** un usuario crea una nota desde la página de «Web»
+- **THEN** la nota queda asignada a «Web» y aparece en su página
+
+#### Scenario: Elemento inexistente
+- **WHEN** un usuario abre la dirección de un elemento que no existe o es de otro usuario
+- **THEN** la web muestra que no se encontró, con una forma de volver a los ámbitos
