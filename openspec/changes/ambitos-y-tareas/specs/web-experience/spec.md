@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Navigation adapts to screen size
-La web SHALL ofrecer la navegación completa (Notas, Ámbitos, Asistente, Ajustes, cerrar sesión) tanto en escritorio como en móvil, sin desplazamiento horizontal a partir de 360px de ancho.
+La web SHALL ofrecer la navegación completa (Notas, Calendario, Ámbitos, Asistente, Ajustes, cerrar sesión) tanto en escritorio como en móvil, sin desplazamiento horizontal a partir de 360px de ancho.
 
 #### Scenario: Mobile navigation
 - **WHEN** un usuario autenticado usa la app en una pantalla de menos de 768px

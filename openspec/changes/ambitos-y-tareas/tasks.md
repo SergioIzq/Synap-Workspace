@@ -12,7 +12,8 @@
 - [ ] 1.10 Notas: asignar/quitar elemento sin tocar `updated_at`, devolver elemento y nombre con la nota, filtro por elemento en búsqueda y listado; verificar con tests de integración
 - [ ] 1.11 Controladores REST de D6 filtrados por usuario (404 para ids ajenos) y mensajes de error en español; verificar con tests de integración de aislamiento entre dos usuarios y en `Synap.Api.http`
 - [ ] 1.12 Borrado de usuario elimina elementos, tareas y checklists; verificar con test de integración
-- [ ] 1.13 Build y tests del repo en verde (`dotnet build Synap.slnx -v q -nologo` y suite de tests)
+- [ ] 1.13 Listado de tareas por fecha límite (`GET /api/tasks?dueFrom=&dueTo=`, ≤62 días) con nombre y color efectivo del elemento, excluyendo elementos archivados o con ancestro archivado (D9); verificar con tests de integración de intervalo, límite de 62 días, archivados y aislamiento entre dos usuarios
+- [ ] 1.14 Build y tests del repo en verde (`dotnet build Synap.slnx -v q -nologo` y suite de tests)
 
 ## 2. Frontend (front)
 
@@ -26,4 +27,5 @@
 - [ ] 2.8 Detalle `/tareas/:id`: edición de campos, checklist con añadir/editar/marcar/borrar/reordenar arrastrando y progreso, mover y borrar con confirmación; verificar que marcar un ítem actualiza el progreso sin recargar
 - [ ] 2.9 Recordatorios desde una tarea (título propuesto), lista de pendientes en la tarea, título y enlace de tarea en la sección «Recordatorios», y aviso de recordatorios cancelados al completar; verificar creando dos recordatorios en una tarea y completándola
 - [ ] 2.10 Selector de elemento en compositor y detalle de nota con búsqueda por nombre y ruta, y ruta enlazada en el detalle; verificar asignando y quitando el elemento de una nota
-- [ ] 2.11 Build del repo en verde (`npm run build`) y tests (`npm test`)
+- [ ] 2.11 Tareas en la vista Calendario: fuente de tareas en `CalendarStore` por intervalo visible, elementos de día completo de solo lectura con color del elemento, hechas tachadas y vencidas resaltadas, clic a `/tareas/:id`, interruptor «Mostrar tareas» en `localStorage` ajeno al selector Personal · Trabajo · Ambos; verificar con test del store y del componente, y a 375px en agenda sin desplazamiento horizontal
+- [ ] 2.12 Build del repo en verde (`npm run build`) y tests (`npm test`)

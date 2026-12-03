@@ -11,12 +11,13 @@ Synap captura bien, pero no organiza: las notas viven en una lista plana con eti
 - **Recordatorios ligados a tareas.** Un recordatorio puede ligarse a una tarea igual que hoy a una nota; se entrega por Telegram con los mismos botones y un enlace a la tarea.
 - **Notas en un elemento.** Una nota puede colgarse opcionalmente de un elemento.
 - **Vistas web.** Árbol lateral desplegable de ámbitos con contador de tareas pendientes por elemento; página de elemento con sus hijos como tarjetas con progreso, sus tareas (lista o tablero por estado) y sus notas.
+- **Tareas en el calendario.** La vista «Calendario» muestra las tareas con fecha límite como elementos de día completo con el color de su elemento, de solo lectura y enlazadas a su detalle, con un interruptor «Mostrar tareas».
 
 ## Capabilities
 
 ### New Capabilities
 - `ambitos`: árbol de ámbitos y elementos del usuario, niveles sugeridos, archivo, contadores y su navegación en la web.
-- `tareas`: tareas de un elemento con estado, fecha límite, prioridad y checklist, y su gestión en la web (lista y tablero).
+- `tareas`: tareas de un elemento con estado, fecha límite, prioridad y checklist, y su gestión en la web (lista y tablero) y en la vista Calendario.
 
 ### Modified Capabilities
 - `reminders`: un recordatorio puede ligarse a una tarea; el mensaje entregado enlaza a ella; borrar o completar la tarea afecta a sus recordatorios.
@@ -34,9 +35,10 @@ Synap captura bien, pero no organiza: las notas viven en una lista plana con eti
 - Crear tareas o notas escribiendo al bot de Telegram (change `captura-por-telegram`).
 - Migrar los estados de nota existentes a tareas: el estado de nota se mantiene tal cual.
 - Voz, compartir ámbitos con otros usuarios, tareas recurrentes, subtareas anidadas (más allá de la checklist).
+- Mostrar recordatorios en la vista Calendario o filtrarla por ámbito (esto último llega con `vista-hoy`).
 - Que el asistente de IA lea o cree tareas o elementos; las tareas no se indexan para búsqueda semántica.
 
 ## Impact
 
-- `back`: tablas nuevas y columnas opcionales en recordatorios y notas (migración EF Core aditiva), endpoints REST y mensaje de recordatorio.
-- `front`: feature nueva con signal store, árbol en el layout y cambios en notas y recordatorios. Sin dependencias externas nuevas.
+- `back`: tablas nuevas y columnas opcionales en recordatorios y notas (migración EF Core aditiva), endpoints REST (incluido el listado de tareas por fecha límite) y mensaje de recordatorio.
+- `front`: feature nueva con signal store, árbol en el layout y cambios en notas, recordatorios y la vista Calendario (`features/calendar`). Sin dependencias externas nuevas.
