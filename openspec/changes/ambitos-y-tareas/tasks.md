@@ -1,14 +1,14 @@
 ## 1. Backend (back)
 
-- [ ] 1.1 Dominio `Area`: creación de ámbito y de hijo, niveles (≤10, ≤40 caracteres), nombre, tipo, color e icono de conjuntos cerrados, renombrar, archivar/restaurar; verificar con tests unitarios de validación en `Synap.UnitTests`
-- [ ] 1.2 Dominio `WorkTask` y `ChecklistItem`: campos, valores por defecto, cambio de estado, checklist (≤100 ítems, ≤200 caracteres) con reordenación que rechaza conjuntos incompletos o ajenos; verificar con tests unitarios
+- [x] 1.1 Dominio `Area`: creación de ámbito y de hijo, niveles (≤10, ≤40 caracteres), nombre, tipo, color e icono de conjuntos cerrados, renombrar, archivar/restaurar; verificar con tests unitarios de validación en `Synap.UnitTests`
+- [x] 1.2 Dominio `WorkTask` y `ChecklistItem`: campos, valores por defecto, cambio de estado, checklist (≤100 ítems, ≤200 caracteres) con reordenación que rechaza conjuntos incompletos o ajenos; verificar con tests unitarios
 - [ ] 1.3 Persistencia: configuraciones EF y migración `AddAreasAndTasks` (tablas `areas`, `tasks`, `task_checklist_items`; `reminders.task_id` con CHECK nota-o-tarea; `notes.area_id`; índices de D1 y D3); verificar aplicando la migración sobre una base limpia y con `dotnet build`
 - [ ] 1.4 Repositorios y consulta del árbol con contadores agregados por subárbol excluyendo archivados (CTE recursiva) y detección de ciclos al mover; verificar con test de integración con un árbol de tres niveles
 - [ ] 1.5 Comandos y consultas de elementos: crear, editar, mover (incluido a raíz), archivar, restaurar, borrar solo si está vacío desligando notas, listar archivados; verificar con tests de integración de cada escenario de `ambitos`
 - [ ] 1.6 Comandos y consultas de tareas: crear, editar, cambiar estado, mover, borrar, listar por elemento con opción de descendientes; operaciones de checklist; verificar con tests de integración de los escenarios de `tareas`
 - [ ] 1.7 Completar una tarea cancela sus recordatorios pendientes en la misma unidad de trabajo; verificar con test de integración (puntual y recurrente, y que reabrir no los restaura)
 - [ ] 1.8 Recordatorios: aceptar `taskId` al crear/editar, rechazar nota y tarea a la vez y tareas ajenas, devolver título de tarea en el listado; verificar con tests de integración
-- [ ] 1.9 `ReminderMessage`: título de la tarea, ruta de ancestros y enlace a `/tareas/{id}` con los mismos botones; verificar con test unitario del texto compuesto
+- [x] 1.9 `ReminderMessage`: título de la tarea, ruta de ancestros y enlace a `/tareas/{id}` con los mismos botones; verificar con test unitario del texto compuesto
 - [ ] 1.10 Notas: asignar/quitar elemento sin tocar `updated_at`, devolver elemento y nombre con la nota, filtro por elemento en búsqueda y listado; verificar con tests de integración
 - [ ] 1.11 Controladores REST de D6 filtrados por usuario (404 para ids ajenos) y mensajes de error en español; verificar con tests de integración de aislamiento entre dos usuarios y en `Synap.Api.http`
 - [ ] 1.12 Borrado de usuario elimina elementos, tareas y checklists; verificar con test de integración
