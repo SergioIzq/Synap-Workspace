@@ -7,15 +7,15 @@ Defines the cross-cutting behavior of the Synap web app that users rely on regar
 ## Requirements
 
 ### Requirement: Navigation adapts to screen size
-The web app SHALL provide full navigation (Notes, Assistant, Settings, sign out) on both desktop and mobile screens, without horizontal scrolling at widths of 360px and above.
+La web SHALL ofrecer la navegación completa (Notas, Calendario, Asistente, Ajustes, cerrar sesión) tanto en escritorio como en móvil, sin desplazamiento horizontal a partir de 360px de ancho.
 
 #### Scenario: Mobile navigation
-- **WHEN** an authenticated user uses the app on a screen narrower than 768px
-- **THEN** the main sections are reachable from a bottom navigation bar that stays visible and clear of the device's safe areas, and no page requires horizontal scrolling
+- **WHEN** un usuario autenticado usa la app en una pantalla de menos de 768px
+- **THEN** las secciones principales, incluida «Calendario», son accesibles desde una barra de navegación inferior que permanece visible y respeta las zonas seguras del dispositivo, y ninguna página requiere desplazamiento horizontal
 
 #### Scenario: Desktop navigation
-- **WHEN** an authenticated user uses the app on a screen 768px or wider
-- **THEN** the main sections are reachable from a side navigation panel
+- **WHEN** un usuario autenticado usa la app en una pantalla de 768px o más
+- **THEN** las secciones principales, incluida «Calendario», son accesibles desde un panel de navegación lateral
 
 ### Requirement: Theme preference
 The web app SHALL let the user choose between light, dark, and system theme, remember the choice on that device, and apply it on load without first showing the other theme.
