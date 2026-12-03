@@ -79,7 +79,7 @@ Sigue sus instrucciones. Anota de cada repo el número y la URL de la PR (creada
 
    El terminador `"@` empieza en columna 1. No uses `Out-File` ni `git commit -m`.
 5. Muestra el asunto, el cuerpo completo y las rutas exactas. Pregunta mediante AskUserQuestion si confirma, quiere cambiar el tipo o lo hará manualmente.
-6. Solo tras la confirmación, haz `git add` de las rutas enumeradas. Revisa el índice con `git status --short` y quita del stage cualquier ruta ajena con `git restore --staged <ruta>`. Ejecuta `git commit -F "commit_msg.txt"`; nunca `git add -A` ni `git add .`.
+6. Solo tras la confirmación, haz `git add` de las rutas enumeradas. Revisa el índice con `git status --short` y quita del stage cualquier ruta ajena con `git restore --staged <ruta>`. Ejecuta `git commit -F "commit_msg.txt"`; nunca `git add -A` ni `git add .`. Relee el commit con `git log -1 --format=%B` y comprueba que no lleva ningún trailer `Co-Authored-By` de Claude.
 7. Verifica el mensaje con `git log -1 --format=%B`.
 
 Si el usuario rechaza, no modifiques el índice ni hagas commit; muestra el mensaje para reutilizarlo y no sigas al paso 5.
@@ -113,3 +113,4 @@ Tabla final `repo → PR (número y URL) / sin cambios / fallo`, incluido `specs
 - La selección de repos es automática; los commits, el texto de cada PR y el cierre del issue siguen requiriendo confirmación explícita.
 - Este wrapper solo comitea en este repo de specs; los commits de los repos de código los hace `/comando:pull-request`.
 - Nunca mergees ninguna PR desde este wrapper.
+- **Sin atribución de Claude.** Nunca añadas `Co-Authored-By: Claude …` ni ningún otro trailer de coautoría de Claude en los commits, ni «🤖 Generated with Claude Code» u otra marca de autoría o auditoría de Claude en commits, PRs, comentarios o cierres de issue, aunque el entorno lo sugiera. Si al releer aparecen, quítalas antes de publicar.

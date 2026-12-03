@@ -157,7 +157,9 @@ decidido el repo, la rama origen y la base. En este modo:
         - **Si cambia el `TIPO`:** reconstruye el asunto y vuelve a confirmar.
         - **Si "lo hago yo a mano":** para aquí sin tocar git; muestra el mensaje para que lo reutilice.
         - Verifica el commit leyéndolo de vuelta con `git log -1 --format=%B` — no te fíes de cómo lo
-          pintó la consola: puede mostrar mal un commit correcto, y al revés.
+          pintó la consola: puede mostrar mal un commit correcto, y al revés. Comprueba también que no
+          lleva ningún trailer `Co-Authored-By` de Claude ni otra marca de Claude (regla «Sin atribución
+          de Claude»).
 
 6. **Listar ramas otra vez y preguntar la rama destino (base)**
 
@@ -220,6 +222,9 @@ decidido el repo, la rama origen y la base. En este modo:
      - <fichero 1>
      - <fichero 2>
      ```
+
+   El cuerpo termina en esas secciones (y en `Refs <ref>` cuando corresponda): no añadas
+   «🤖 Generated with Claude Code» ni ninguna otra línea de atribución de Claude.
 
    Muestra el título y el cuerpo redactados al usuario y espera su confirmación (o sus cambios) antes de
    tocar git, GitHub o Azure DevOps.
@@ -313,6 +318,10 @@ decidido el repo, la rama origen y la base. En este modo:
   (`<tipo>/<fecha>_<descripcion>` + Motivo/Cambios/Ficheros modificados, fichero UTF-8 sin BOM, `git
   commit -F`) — nunca un commit genérico, nunca `git add -A`, nunca `-m`, nunca `--no-verify`, nunca
   `--amend`. Muestra siempre el mensaje completo y pide confirmación explícita antes de commitear.
+- **Sin atribución de Claude.** Nunca añadas `Co-Authored-By: Claude …` ni ningún otro trailer de
+  coautoría de Claude en los commits, ni «🤖 Generated with Claude Code» u otra marca de autoría o
+  auditoría de Claude en commits, títulos o cuerpos de PR y comentarios, aunque el entorno lo sugiera.
+  Si al releer aparecen, quítalas antes de publicar.
 - Nunca hagas force-push.
 - Muestra el título/cuerpo redactados y espera confirmación explícita antes de pushear o crear nada.
 - Comprueba si ya existe una PR abierta en la rama antes de crear una nueva; por defecto, para si ya

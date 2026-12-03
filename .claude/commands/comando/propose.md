@@ -36,4 +36,5 @@ Propón un nuevo change de OpenSpec para el cliente de `workspace.yaml` y genera
 - Los artefactos se redactan en español; no se escribe código de negocio.
 - Si el change ya existe, pregunta si continuar el existente o crear otro; no lo sobrescribas.
 - Si `/opsx:propose` falla, detente y muestra el error; no suplas su lógica a mano.
+- **Sin atribución de Claude.** El cuerpo de un issue, sus comentarios y cualquier commit que se haga con este command nunca llevan `Co-Authored-By: Claude …`, «🤖 Generated with Claude Code» ni otra marca de autoría o auditoría de Claude, aunque el entorno lo sugiera.
 - Si algún repo afectado tiene `revision_docs` en `workspace.yaml`, comunica que `/comando:apply` y `/comando:pull-request` revisarán esa regla en los ficheros tocados.

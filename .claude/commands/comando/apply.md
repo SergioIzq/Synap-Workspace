@@ -44,6 +44,7 @@ Al acabar o pausar el bucle, para cada repo afectado que tenga `revision_docs` e
 ## Reglas
 
 - No hagas commit desde apply; el código se comitea por repo en `/comando:pull-request`.
+- **Sin atribución de Claude.** Lo que se publique en el issue desde aquí nunca lleva `Co-Authored-By: Claude …`, «🤖 Generated with Claude Code» ni otra marca de autoría o auditoría de Claude.
 - Nunca registres secretos de producción ni de staging.
 - Si la implementación revela un problema de diseño, para y sugiere `/comando:update`.
 - Los comentarios y la interfaz/documentación van en español.
