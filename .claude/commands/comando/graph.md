@@ -18,10 +18,10 @@ Requisitos: **Python ≥ 3.10** y **graphify ≥ 0.9.80** (paquete PyPI `graphif
 Si falta algo, muestra qué falta y pregunta mediante AskUserQuestion:
 
 - **Instalar ahora.** Antes de cada instalación muestra el comando exacto y espera confirmación:
-  - Python: `winget install -e --id Python.Python.3.12`. Después, el usuario debe abrir una terminal nueva y volver a ejecutar `/montrel:graph`, porque el `PATH` no se refresca en esta sesión; para aquí.
+  - Python: `winget install -e --id Python.Python.3.12`. Después, el usuario debe abrir una terminal nueva y volver a ejecutar `/comando:graph`, porque el `PATH` no se refresca en esta sesión; para aquí.
   - graphify: `python -m pip install --user --upgrade "graphifyy>=0.9.80"`. Comprueba de nuevo con el punto 2 y continúa.
 - **Ver instrucciones.** Muestra esos mismos comandos para que los ejecute él, y para.
-- **Continuar sin grafo.** Para aquí, sin error. El resto del flujo `/montrel:*` funciona sin grafo, buscando con grep y leyendo ficheros, y los hooks `graphify hook-guard` no hacen nada si graphify no está instalado.
+- **Continuar sin grafo.** Para aquí, sin error. El resto del flujo `/comando:*` funciona sin grafo, buscando con grep y leyendo ficheros, y los hooks `graphify hook-guard` no hacen nada si graphify no está instalado.
 
 Nunca instales nada sin confirmación explícita, ni con `sudo` ni como administrador.
 
@@ -66,4 +66,4 @@ Muestra una tabla `id → modo → nodos → fecha`, el total de nodos y aristas
 
 - Nunca escribas en los repos de código: ni `graphify update`, ni `graphify extract` sin `--out`, ni `graphify hook install` en ellos.
 - No uses `extract` sin `--code-only`: la extracción semántica requiere un LLM y una API key.
-- Ejecuta este comando después de `/montrel:apply` o cuando `/montrel:explore` avise de que falta el grafo o está desactualizado.
+- Ejecuta este comando después de `/comando:apply` o cuando `/comando:explore` avise de que falta el grafo o está desactualizado.

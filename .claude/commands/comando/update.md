@@ -21,8 +21,8 @@ Revisa los artefactos de planificación de un change y mantenlos coherentes. **N
 
 ## Reglas
 
-- Solo artefactos de planificación de este repo; si el plan requiere cambios de código, detente y sugiere `/montrel:apply`.
+- Solo artefactos de planificación de este repo; si el plan requiere cambios de código, detente y sugiere `/comando:apply`.
 - Mantén `tasks.md` agrupado por repo con cabeceras `## N. <nombre> (<id>)` de `workspace.yaml`.
 - No crees artefactos que no existan ni escribas en rutas glob sin resolver.
-- Si cambia la intención del change, recomienda un change nuevo con `/montrel:propose`.
+- Si cambia la intención del change, recomienda un change nuevo con `/comando:propose`.
 - Si `/opsx:update` falla, detente y muestra el error.
