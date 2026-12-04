@@ -89,7 +89,7 @@ Reglas que conviene tener presentes:
 | `/montrel:archive` | Con las PRs de código ya fusionadas, abre la de specs (también con `Closes`), comenta en el issue sus PRs, commits y lo pendiente de producción, lo deja cerrado y en «En develop», y reconcilia los repos |
 | Reconciliación | Al empezar `propose`, `apply` y `archive`: `develop` al día, ramas fusionadas borradas y los issues cuyo código ya está en `main` pasan a «Hecho» |
 
-El change recuerda su issue con la primera línea de su `proposal.md`: `Seguimiento: SergioIzq/Synap-Workspace#12`. Las escrituras en GitHub se hacen sin preguntar, y las etiquetas `idea`, `propuesta` y `en-curso` deben existir en el repo (los commands no las crean). La configuración está en el bloque `seguimiento` de `workspace.yaml`.
+El change recuerda su issue con la primera línea de su `proposal.md`: `Seguimiento: SergioIzq/Synap-Workspace#12`. Las escrituras en GitHub se hacen sin preguntar, y las etiquetas `idea`, `propuesta` y `en-curso` deben existir en el repo (los commands no las crean). Cada issue lleva además su Issue Type (Feature, Bug o Task) según el tipo de change, con la correspondencia de `seguimiento.tipos`. La configuración está en el bloque `seguimiento` de `workspace.yaml`.
 
 ## Grafo de código (graphify)
 
