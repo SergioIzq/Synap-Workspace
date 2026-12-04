@@ -21,7 +21,7 @@
 
 ### D1. Clasificación con una consulta estructurada, no con el agente
 Se añade un endpoint `POST /capture/classify` en `ai-service`, que hace una sola llamada a Groq en modo JSON con el modelo elegido por el usuario.
-- **Recibe:** el texto, los elementos no archivados del usuario (id y ruta, como mucho 200), la fecha y hora actuales en su zona horaria, y la zona.
+- **Recibe:** el texto, los elementos no archivados del usuario (id y ruta, como mucho 40, los más recientes), la fecha y hora actuales en su zona horaria, y la zona.
 - **Devuelve:** `{tipo: tarea|nota, titulo, etiquetas[], elemento_id|null, fecha_limite: YYYY-MM-DD|null, recordatorio: {momento_local, texto}|null}`.
 
 El back no se fía de la respuesta:
@@ -66,7 +66,7 @@ Los textos del bot viven en una clase `CaptureMessage` junto a `ReminderMessage`
 - **[Clasificación errónea]** → los botones corrigen en un toque, y el caso dudoso va a nota (D1).
 - **[Modelo que no respeta el JSON]** → validación en el back y caída a nota sin clasificar; nunca se pierde el texto.
 - **[Webhook lento con audios largos]** → límite de 5 minutos y procesado idempotente (D3).
-- **[Lista de elementos grande en el prompt]** → tope de 200; si se supera, solo los más recientes.
+- **[Lista de elementos grande en el prompt]** → tope de 40, los más recientes: cada elemento suma unos 30 tokens y la cuota gratuita de Groq se mide en tokens al día.
 
 ## Migration Plan
 
