@@ -39,8 +39,9 @@ Archiva un change cuyas PRs de código ya están fusionadas, abre la PR del repo
 Un change solo se archiva cuando todo su código está en `<base>`: así no se queda nada fuera, como un commit subido después de fusionar la PR.
 
 1. Para cada repo con cambios pendientes, en el orden de `workspace.yaml`, invoca `comando:pull-request` con la **Skill tool** y los argumentos `<id> <rama> --base <base> --modo-archive`. Crea la PR o devuelve la que ya está abierta.
-2. Si algún repo tiene una PR abierta del change, o cambios pendientes sin PR, **detente**:
-   - Muestra la tabla de PRs y di que, cuando estén fusionadas, se vuelva a ejecutar `/comando:archive <change>`.
+2. Fusiona cada PR abierta del change cuando pasen sus checks obligatorios («Fusión de PRs» de AGENTS.md).
+   Si un check falla o la fusión no es posible, **detente**:
+   - Muestra la tabla de PRs y el motivo, y di que se vuelva a ejecutar `/comando:archive <change>` cuando esté resuelto.
    - No se archiva nada, no se comitea y no se toca el issue.
 3. Si ningún repo de código tiene cambios ni PRs, avisa y continúa: solo habrá PR de specs.
 
@@ -100,7 +101,7 @@ Ejecuta `git branch --show-current`. Si es una rama de `ramas.protegidas`, no co
 
 ## Paso 6 — PR del repo de specs
 
-Solo si se creó el commit, invoca `comando:pull-request` con la **Skill tool** y los argumentos `specs <rama> --base <base> --modo-archive`. En modo archive su cuerpo termina con `Closes <ref>` (`github`). Anota su número y URL.
+Solo si se creó el commit, invoca `comando:pull-request` con la **Skill tool** y los argumentos `specs <rama> --base <base> --modo-archive`. En modo archive su cuerpo termina con `Closes <ref>` (`github`). Anota su número y URL; la PR queda fusionada al terminar.
 
 ## Paso 7 — issue o work item cerrado, con su resumen
 
@@ -145,17 +146,13 @@ Solo si el proposal archivado empieza con `Seguimiento: <ref>` y `seguimiento.ti
 Ejecuta la «Reconciliación» de AGENTS.md:
 
 - **Repos de código:** deja `<base>` al día y borra `<rama>`, que ya está fusionada.
-- **Repo de specs:** `<rama>` sigue viva hasta que se fusione su PR. GitHub la borrará entonces en remoto, y la próxima reconciliación en local.
+- **Repo de specs:** su PR ya está fusionada: GitHub borró la rama remota y la reconciliación borra la local.
 
 ## Salida
 
 - Tabla final `repo → PRs (número, URL y estado) → rama borrada sí/no → pendiente de producción sí/no`, incluido `specs`.
 - El estado del issue o work item y su fase en el Project.
-- Lo que falta para que el change esté en producción:
-  - fusionar la PR de specs;
-  - fusionar las PRs `develop → main` de los repos que lo tengan pendiente.
-
-  La fase `hecho` la pondrá la próxima reconciliación.
+- Lo que falta para que el change esté en producción: los pasos `develop → main` de los repos que lo tengan pendiente (se hacen aquí mismo si la petición lo pidió). La fase `hecho` la pone la reconciliación cuando todo está en `main`.
 
 ## Limpieza y reglas
 
@@ -163,5 +160,5 @@ Ejecuta la «Reconciliación» de AGENTS.md:
 - No se archiva, no se abre la PR de specs ni se toca el issue mientras quede código del change sin fusionar en `<base>`.
 - Todo el archivado es gitflow automático (AGENTS.md): no se piden confirmaciones salvo en los casos que allí se listan.
 - Este wrapper solo comitea en este repo de specs; los commits de los repos de código los hace `/comando:pull-request`.
-- No fusiones PRs salvo que la petición del usuario lo pida (por ejemplo «archiva y llévalo a producción»). Si lo pide, fusiona las de código en `<base>` en el paso 2 en lugar de detenerte, y al final las `develop → main` de los repos con trabajo pendiente, esperando a sus checks obligatorios.
+- Las PRs se fusionan según «Fusión de PRs» de AGENTS.md. Las PRs de código, en el paso 2; la de specs, en el paso 6. Si la petición pide llevarlo a producción, al final abre y fusiona las `develop → main` de los repos con trabajo pendiente y comprueba sus despliegues.
 - **Sin atribución de Claude.** Nunca añadas `Co-Authored-By: Claude …` ni ningún otro trailer de coautoría de Claude en los commits, ni «🤖 Generated with Claude Code» u otra marca de autoría o auditoría de Claude en commits, PRs, comentarios o cierres de issue, aunque el entorno lo sugiera. Si al releer aparecen, quítalas antes de publicar.

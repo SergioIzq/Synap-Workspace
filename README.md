@@ -74,7 +74,7 @@ Reglas que conviene tener presentes:
 - `main` está protegida en los tres repos: todo entra por PR, nunca por push directo, y nunca se fuerza un push.
 - Se archiva solo cuando las PRs de código de todos los repos afectados están fusionadas en `develop`: `/montrel:archive` lo comprueba y se detiene si falta alguna.
 - GitHub borra la rama de una PR al fusionarla (*Automatically delete head branches*, activado en los tres repos).
-- El gitflow es automático: ramas, commits, push, PRs, issues y Project sin preguntar (ver «Gitflow automático» en `AGENTS.md`). Solo se pregunta ante ambigüedad, fallos o trabajo ajeno al change, y las PRs se fusionan solo cuando se pide.
+- El gitflow es automático: ramas, commits, push, PRs, issues y Project sin preguntar (ver «Gitflow automático» en `AGENTS.md`). Las PRs se fusionan solas en cuanto pasan sus checks. El paso a producción (`develop → main`) se hace cuando se pide. Solo se pregunta ante ambigüedad, fallos o trabajo ajeno al change.
 
 ## Seguimiento con GitHub Issues
 

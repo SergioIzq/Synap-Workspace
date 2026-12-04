@@ -57,11 +57,14 @@ Procedimiento común con el que empiezan `propose`, `apply` y `archive`, y con e
 Los commands ejecutan el gitflow **sin pedir confirmación**, y al terminar cada paso informan de lo que hicieron (rama, commit, PR, issue y Project, con sus URLs):
 
 - crear ramas `feature/<change>` o cambiar a ellas, con el árbol limpio;
-- commitear con la convención Montrel, hacer push y crear PRs con el título y el cuerpo que redactan;
+- commitear con la convención Montrel, hacer push, crear PRs con el título y el cuerpo que redactan y fusionarlas;
 - escribir en el issue o work item y en el Project;
 - compilar antes de implementar, revisar `revision_docs` y reconciliar los repos.
 
-Fusionar PRs no forma parte del gitflow automático: se hace solo cuando la petición del usuario lo pide («fusiónala», «llévalo a producción»), y entonces sin más confirmación. Una fusión contra `main` despliega; los checks obligatorios no se saltan nunca (`--admin` no).
+**Fusión de PRs.** Toda PR que crea un command se fusiona con merge commit (`gh pr merge --merge`) en cuanto pasan sus checks obligatorios (`gh pr checks --watch --required`).
+
+- **Checks y reglas:** nunca se saltan, ni con `--admin` ni con nada parecido. Si un check falla, se para y se informa.
+- **Paso a producción** (`develop → main`): despliega, así que se abre solo cuando el usuario lo pide («llévalo a producción»). Una vez abierto, se fusiona igual, y después se comprueba el despliegue: el workflow de CI de `main` termina en verde y crea su tag.
 
 Siguen preguntando con AskUserQuestion solo en estos casos:
 

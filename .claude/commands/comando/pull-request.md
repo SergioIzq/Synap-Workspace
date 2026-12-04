@@ -328,4 +328,4 @@ decidido el repo, la rama origen y la base. En este modo:
   `az repos pr create`, releyendo los ficheros del paso 9 — nunca después de crear la PR. No uses el
   `title`/`description` que devuelve `az repos pr create` (ni su JSON) como señal de corrupción: la
   consola de Windows puede pintar `�` ahí aunque el dato guardado en Azure DevOps esté bien.
-- Este comando nunca mergea la PR — eso sigue siendo manual.
+- Tras crear la PR, la fusiona en cuanto pasan sus checks obligatorios, según «Fusión de PRs» de AGENTS.md.
