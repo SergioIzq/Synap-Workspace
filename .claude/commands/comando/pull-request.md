@@ -14,7 +14,7 @@ lo que realmente ha cambiado — aplicando de principio a fin las convenciones d
 incluida.
 
 **Entrada**: opcionalmente el repo y/o la rama origen tras `/comando:pull-request` (p. ej.
-`/comando:pull-request <id> feature/<change>`). Si se omiten, se preguntan como se describe en los pasos 0 y 3.
+`/comando:pull-request <id> feature/<change>`). Si se omiten, se deducen como se describe en los pasos 0 y 3.
 
 **Modo archive** (`<id> <rama> --base <base> --modo-archive`): lo usa `/comando:archive`, que ya ha
 decidido el repo, la rama origen y la base. En este modo:
@@ -25,15 +25,15 @@ decidido el repo, la rama origen y la base. En este modo:
   URL y termina.
 - Paso 8: el change puede estar activo (PRs de código, que archive abre antes de archivar) o ya archivado
   (PR de specs); búscalo en `openspec/changes/<change>/` y en `openspec/changes/archive/*-<change>/`.
-- Se mantienen las confirmaciones del commit (paso 5) y del título y cuerpo de la PR (paso 9).
 - Termina devolviendo el número y la URL de la PR para que archive los anote.
 
 ## Pasos
 
 0. **(MONTREL multi-repo) Elegir el repositorio**
 
-   Lee `workspace.yaml`. Si no se indicó, pregunta con la **AskUserQuestion tool** en qué repositorio se
-   crea la PR: uno de los `id` de `repos` (con su `ruta`) o `specs` (este repo, ruta `.`).
+   Lee `workspace.yaml`. Si no se indicó, usa el repo (uno de los `id` de `repos` o `specs`, este repo) cuya
+   rama actual es de trabajo y tiene algo que fusionar; si hay varios, abre una PR en cada uno. Pregunta
+   con la **AskUserQuestion tool** solo si no se deduce.
    Anota su ruta como `<repo-path>`. **Todos los comandos `git` de los pasos siguientes se ejecutan como
    `git -C "<repo-path>" ...`**, y los ficheros listados son relativos a ese repo. Nunca mezcles ficheros
    de repos distintos en un commit o PR. Para una PR de cada repo afectado, ejecuta el comando una vez por
@@ -83,10 +83,9 @@ decidido el repo, la rama origen y la base. En este modo:
    Ejecuta `git branch --all --sort=-committerdate` (locales y remote-tracking, sin duplicados, más
    recientes primero) y muéstraselo al usuario.
 
-   - Si se dio un argumento y coincide con una rama real, úsalo directamente y sáltate la pregunta.
-   - Si no, pregunta exactamente:
-
-     *"¿Desde qué rama quieres crear la PR?"*
+   - Si se dio un argumento y coincide con una rama real, úsalo directamente.
+   - Si no, usa la rama actual. Pregunta solo si la actual es protegida y no se pidió un paso a
+     producción, o si no se deduce.
 
    Antes de cambiar de rama, ejecuta `git status --porcelain` sobre la rama actual. Si está sucia, para y
    dile al usuario que commitee o guarde con stash primero — nunca cambies de rama sobre trabajo sin
@@ -95,11 +94,9 @@ decidido el repo, la rama origen y la base. En este modo:
 
 4. **(MONTREL) ¿Rama protegida?**
 
-   Si `<source-branch>` está en `ramas.protegidas` de `workspace.yaml` — pregunta con la
-   **AskUserQuestion tool**: "`<source-branch>` es una rama protegida. Normalmente no se abre una PR
-   *desde* una rama protegida. ¿Continúas de todas formas?" — opciones: continuar / cancelar.
-
-   - **Si cancela:** para aquí. No sigas a ningún paso posterior.
+   Si `<source-branch>` es `ramas.integracion` y la base es `main`, es el paso a producción: sigue sin
+   preguntar. Cualquier otra PR *desde* una rama de `ramas.protegidas` es inusual: pregunta con la
+   **AskUserQuestion tool** si continuar o cancelar.
 
 5. **Comprobar cambios sin commitear en la rama origen — ofrecer commitear con la convención de Montrel**
 
@@ -110,15 +107,10 @@ decidido el repo, la rama origen y la base. En este modo:
      `<tipo>/<YYYY-MM-DD>_<descripcion_breve>`, cuerpo con Motivo / Cambios / Ficheros modificados) —
      nunca un "título conciso" genérico:
 
-     a. Pregunta con la **AskUserQuestion tool**: "La rama `<source-branch>` tiene cambios sin commitear.
-        ¿Quieres commitearlos con la convención de Montrel antes de crear la PR?" — opciones: commitear /
-        dejarlo así y seguir / cancelar.
+     a. Commitéalos sin preguntar si son del trabajo de la rama. Si hay ficheros que no tienen que ver
+        con ella, déjalos fuera del commit y avísalo.
 
-     - **Si "dejarlo así y seguir" o "cancelar":** no toques git. Si es "cancelar", para aquí del todo. Si
-       es "dejarlo así y seguir", continúa al paso 6 con la rama tal cual está — la PR se abrirá solo con
-       lo ya commiteado.
-
-     b. **Si "commitear":**
+     b. **Commit:**
 
         - Reúne los ficheros tocados con `git status --short` y `git diff --stat` — solo referencia lo
           que aparece en esa salida, nunca inventes un fichero.
@@ -148,28 +140,20 @@ decidido el repo, la rama origen y la base. En este modo:
           `<descripcion_breve>` va en minúsculas con guiones bajos en vez de guiones, sin espacios ni
           artículos. Omite la línea `Change OpenSpec` si no hay change que coincida, y `<ref>` si el
           change no tiene `Seguimiento:` en su proposal.
-        - Muestra el mensaje completo y pregunta con la **AskUserQuestion tool**: "¿Confirmas este
-          commit?" — opciones: commitear tal cual / cambiar el `TIPO` / lo hago yo a mano.
-        - **Si confirma tal cual:** escribe el mensaje en un fichero UTF-8 sin BOM. `git add` solo los
+        - Escribe el mensaje en un fichero UTF-8 sin BOM. `git add` solo los
           ficheros listados — **nunca `git add -A`**. Revisa `git status --short` completo antes de
           commitear (por si hay algo ajeno preparado de antes) y quítalo del índice con `git restore
           --staged <ruta>` si aparece. Luego `git commit -F <fichero>`. **Nunca `-m`, nunca
           `--no-verify`, nunca `--amend`.**
-        - **Si cambia el `TIPO`:** reconstruye el asunto y vuelve a confirmar.
-        - **Si "lo hago yo a mano":** para aquí sin tocar git; muestra el mensaje para que lo reutilice.
         - Verifica el commit leyéndolo de vuelta con `git log -1 --format=%B` — no te fíes de cómo lo
           pintó la consola: puede mostrar mal un commit correcto, y al revés. Comprueba también que no
           lleva ningún trailer `Co-Authored-By` de Claude ni otra marca de Claude (regla «Sin atribución
           de Claude»).
 
-6. **Listar ramas otra vez y preguntar la rama destino (base)**
+6. **Rama destino (base)**
 
-   Muestra de nuevo la lista de ramas del paso 3, excluyendo `<source-branch>`. Pregunta exactamente:
-
-   *"¿Contra qué rama quieres fusionar (base)?"*
-
-   Puedes señalar `ramas.integracion` de `workspace.yaml` como el destino habitual si está en la lista, pero deja que el usuario elija
-   cualquier rama — nunca lo asumas.
+   Sin preguntar: `ramas.integracion` para una rama de trabajo, y `main` cuando el origen es
+   `ramas.integracion` (paso a producción). Si el usuario indicó otra base, usa esa.
 
 7. **Verificar que hay algo que fusionar**
 
@@ -185,9 +169,8 @@ decidido el repo, la rama origen y la base. En este modo:
        `repository` en el listado, recurre a `az repos show --repository "<repository>" --organization
        "https://dev.azure.com/<organization>/" --project "<project>" --output json` y lee `webUrl` de
        ahí.
-   - Si ya existe una PR abierta para esta rama, muestra su id/número, título y URL, y pregunta si parar o
-     continuar de todas formas. Por defecto, parar — abrir una segunda PR para la misma rama casi nunca es
-     lo que se quiere.
+   - Si ya existe una PR abierta para esta rama, no abras otra: haz push de los commits nuevos (la PR
+     los recoge) y devuelve su id/número, título y URL.
 
 8. **Reunir el contexto real — nunca lo inventes**
 
@@ -235,16 +218,13 @@ decidido el repo, la rama origen y la base. En este modo:
    El cuerpo termina en esas secciones (y en `Closes <ref>` o `Refs <ref>` según el paso 8): no añadas
    «🤖 Generated with Claude Code» ni ninguna otra línea de atribución de Claude.
 
-   Muestra el título y el cuerpo redactados al usuario y espera su confirmación (o sus cambios) antes de
-   tocar git, GitHub o Azure DevOps.
-
-   **Tras la confirmación**, escribe el título y el cuerpo confirmados en sendos ficheros **UTF-8 sin
+   No pidas confirmación: escribe el título y el cuerpo en sendos ficheros **UTF-8 sin
    BOM** — p. ej. `<tmp>/pr-titulo.txt` y `<tmp>/pr-cuerpo.md` — antes de pasar al paso 10. Es la misma
    razón por la que el paso 5 nunca commitea con `-m`: un argumento de línea de comandos con tildes o `ñ`
-   puede llegarle mal a `gh`/`az` según el codepage de la consola, así que el título y el cuerpo confirmados
+   puede llegarle mal a `gh`/`az` según el codepage de la consola, así que el título y el cuerpo
    viajan siempre desde fichero, nunca tecleados de nuevo en el comando.
 
-10. **Al confirmar, hacer push y crear la PR**
+10. **Hacer push y crear la PR**
 
     - Si `<source-branch>` no tiene upstream, o está por detrás de su remote, haz push: `git push -u
       origin <source-branch>` (`git push` a secas si ya trackea y solo va por delante). **Nunca uses
@@ -261,7 +241,7 @@ decidido el repo, la rama origen y la base. En este modo:
         shell. Informa de la URL de la PR que devuelve `gh` directamente.
       - **AzureDevOps**: **antes** de ejecutar `az repos pr create`, comprueba que los ficheros del paso 9
         no llevan caracteres corrompidos — vuelve a leerlos (`cat <tmp>/pr-titulo.txt`,
-        `cat <tmp>/pr-cuerpo.md`) y compáralos con el texto confirmado en el paso 9. Si aparece alguna
+        `cat <tmp>/pr-cuerpo.md`) y compáralos con el texto redactado en el paso 9. Si aparece alguna
         secuencia típica de doble codificación (`Ã³`, `Ã±`, `Â»`…) en vez de la tilde o la `ñ` esperada,
         **corrige el fichero y no ejecutes `az repos pr create` hasta que el fichero esté limpio**: Azure
         DevOps no se vuelve a comprobar después de crear la PR, así que esta es la única comprobación.
@@ -283,7 +263,7 @@ decidido el repo, la rama origen y la base. En este modo:
         se mira la PR en el navegador, nunca releyendo la salida de `az`.
     - **GitHub**: verifica el título y el cuerpo ya creados leyéndolos de vuelta con `gh pr view <number>
       --json title,body` — nunca te fíes de cómo los pintó la consola al crearlos. Compara el resultado
-      con lo confirmado en el paso 9; si alguna tilde o `ñ` aparece corrompida, avísalo explícitamente y
+      con lo redactado en el paso 9; si alguna tilde o `ñ` aparece corrompida, avísalo explícitamente y
       corrígelo con `gh pr edit <number> --title "$(cat <tmp>/pr-titulo.txt)" --body-file
       "<tmp>/pr-cuerpo.md"` — nunca lo dejes corrompido en silencio.
 
@@ -317,24 +297,21 @@ decidido el repo, la rama origen y la base. En este modo:
 - Nunca inventes Motivo, Descripción ni Archivos modificados: se basan en `git log`/`git diff`, y cuando
   exista, en el `proposal.md`/`design.md`/`tasks.md` real de un change de OpenSpec que coincida; di
   explícitamente cuándo el contenido es una inferencia a partir de los commits.
-- Fuera del modo archive, muestra siempre la lista de ramas y pregunta tanto por el origen como por el destino — nunca asumas
-  ninguna de las dos, aunque solo haya una candidata obvia.
+- Origen y destino se deducen (pasos 3 y 6); se pregunta solo cuando no se pueden deducir.
 - Nunca cambies de rama ni hagas push mientras el árbol de trabajo tenga cambios sin commitear en la rama
   de la que te vas (comprobación de rama sucia del paso 3).
-- Si `<source-branch>` está en `ramas.protegidas` y el usuario cancela en el paso 4, no se
-  ejecuta nada más.
-- Si la rama origen está sucia (paso 5), ofrece commitear con la **convención de Montrel**
+- Si la rama origen está sucia (paso 5), commitea con la **convención de Montrel**
   (`<tipo>/<fecha>_<descripcion>` + Motivo/Cambios/Ficheros modificados, fichero UTF-8 sin BOM, `git
   commit -F`) — nunca un commit genérico, nunca `git add -A`, nunca `-m`, nunca `--no-verify`, nunca
-  `--amend`. Muestra siempre el mensaje completo y pide confirmación explícita antes de commitear.
+  `--amend`. Sin pedir confirmación: es gitflow automático (AGENTS.md).
 - **Sin atribución de Claude.** Nunca añadas `Co-Authored-By: Claude …` ni ningún otro trailer de
   coautoría de Claude en los commits, ni «🤖 Generated with Claude Code» u otra marca de autoría o
   auditoría de Claude en commits, títulos o cuerpos de PR y comentarios, aunque el entorno lo sugiera.
   Si al releer aparecen, quítalas antes de publicar.
 - Nunca hagas force-push.
-- Muestra el título/cuerpo redactados y espera confirmación explícita antes de pushear o crear nada.
-- Comprueba si ya existe una PR abierta en la rama antes de crear una nueva; por defecto, para si ya
-  existe.
+- Push y creación de la PR sin pedir confirmación (gitflow automático de AGENTS.md); informa al final del
+  título y la URL.
+- Comprueba si ya existe una PR abierta en la rama antes de crear una nueva; si existe, no crees otra.
 - Si la CLI del proveedor (`gh` o `az`) no está instalada o autenticada, para y dilo — no intentes un
   rodeo.
 - Informa siempre de la URL real de la PR devuelta por `gh` o construida a partir del JSON de `az`, nunca

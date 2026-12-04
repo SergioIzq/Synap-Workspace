@@ -54,7 +54,7 @@ Anota el change y el destino. Si `/opsx:archive` falla o se cancela, detente: no
 
 Ejecuta `git branch --show-current`. Si es una rama de `ramas.protegidas`, no comitees en ella:
 
-- Pregunta mediante AskUserQuestion si crear `<rama>` desde `<base>` (o cambiar a ella si ya existe) o parar.
+- Crea `<rama>` desde `<base>` (o cambia a ella si ya existe) sin preguntar.
 - Si `<rama>` existía y ya está fusionada (era la de la propuesta), créala de nuevo desde `origin/<base>`; la vieja ya la borró la reconciliación.
 - Los ficheros sin commitear viajan con el cambio de rama. Nunca hagas stash automático.
 
@@ -94,11 +94,9 @@ Ejecuta `git branch --show-current`. Si es una rama de `ramas.protegidas`, no co
    ```
 
    El terminador `"@` empieza en columna 1. No uses `Out-File` ni `git commit -m`.
-5. Muestra el asunto, el cuerpo completo y las rutas exactas. Pregunta mediante AskUserQuestion si confirma, quiere cambiar el tipo o lo hará manualmente.
-6. Solo tras la confirmación, haz `git add` de las rutas enumeradas. Revisa el índice con `git status --short` y quita del stage cualquier ruta ajena con `git restore --staged <ruta>`. Ejecuta `git commit -F "commit_msg.txt"`; nunca `git add -A` ni `git add .`. Relee el commit con `git log -1 --format=%B` y comprueba que no lleva ningún trailer `Co-Authored-By` de Claude.
+5. Muestra el asunto y las rutas, sin pedir confirmación.
+6. Haz `git add` de las rutas enumeradas. Revisa el índice con `git status --short` y quita del stage cualquier ruta ajena con `git restore --staged <ruta>`. Ejecuta `git commit -F "commit_msg.txt"`; nunca `git add -A` ni `git add .`. Relee el commit con `git log -1 --format=%B` y comprueba que no lleva ningún trailer `Co-Authored-By` de Claude.
 7. Verifica el mensaje con `git log -1 --format=%B`.
-
-Si el usuario rechaza, no modifiques el índice ni hagas commit; muestra el mensaje para reutilizarlo y no sigas al paso 6.
 
 ## Paso 6 — PR del repo de specs
 
@@ -128,14 +126,12 @@ Solo si el proposal archivado empieza con `Seguimiento: <ref>` y `seguimiento.ti
    - **PRs:** las del paso 2 y la del paso 6.
    - **Commits:** los de cada repo que referencian el change: `git -C "<ruta>" log origin/<base> --grep "<ref>" --fixed-strings --format="%h %s"`.
    - **Pendiente de producción:** el punto 5 de la «Reconciliación».
-3. Muestra el issue (título, estado, URL), el comentario y lo que se hará:
+3. Haz sin preguntar:
    - comentar;
    - cerrarlo si sigue abierto;
    - quitar `seguimiento.etiquetas.en_curso` y `seguimiento.etiquetas.propuesta` si las tiene;
    - con `seguimiento.project`, ponerlo en `project.estados.en_develop`.
-
-   Pregunta mediante AskUserQuestion si hacerlo ahora o dejarlo como está.
-4. Tras confirmar:
+4. Comandos:
    - **`github`:**
      - Si está abierto, ciérralo con el comentario: `gh issue close <n> --repo <seguimiento.repo> --reason completed --comment "$(cat <tmp>/issue-cierre.md)"`.
      - Si ya está cerrado, solo coméntalo: `gh issue comment <n> --repo <seguimiento.repo> --body-file <tmp>/issue-cierre.md`.
@@ -163,13 +159,9 @@ Ejecuta la «Reconciliación» de AGENTS.md:
 
 ## Limpieza y reglas
 
-- Elimina `commit_msg.txt` y `<tmp>/issue-cierre.md` después del intento, tanto si confirma como si cancela o falla: `Remove-Item ".\commit_msg.txt" -ErrorAction SilentlyContinue`.
+- Elimina `commit_msg.txt` y `<tmp>/issue-cierre.md` después del intento, tanto si sale bien como si falla: `Remove-Item ".\commit_msg.txt" -ErrorAction SilentlyContinue`.
 - No se archiva, no se abre la PR de specs ni se toca el issue mientras quede código del change sin fusionar en `<base>`.
-- La selección de repos es automática. Siguen requiriendo confirmación explícita:
-  - los commits;
-  - el texto de cada PR;
-  - la escritura en el issue;
-  - la reconciliación.
+- Todo el archivado es gitflow automático (AGENTS.md): no se piden confirmaciones salvo en los casos que allí se listan.
 - Este wrapper solo comitea en este repo de specs; los commits de los repos de código los hace `/comando:pull-request`.
-- Nunca mergees ninguna PR desde este wrapper.
+- No fusiones PRs salvo que la petición del usuario lo pida (por ejemplo «archiva y llévalo a producción»). Si lo pide, fusiona las de código en `<base>` en el paso 2 en lugar de detenerte, y al final las `develop → main` de los repos con trabajo pendiente, esperando a sus checks obligatorios.
 - **Sin atribución de Claude.** Nunca añadas `Co-Authored-By: Claude …` ni ningún otro trailer de coautoría de Claude en los commits, ni «🤖 Generated with Claude Code» u otra marca de autoría o auditoría de Claude en commits, PRs, comentarios o cierres de issue, aunque el entorno lo sugiera. Si al releer aparecen, quítalas antes de publicar.
