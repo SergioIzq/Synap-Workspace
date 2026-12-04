@@ -18,7 +18,7 @@ Sesión de trabajo: abrir Claude Code en este repo con un `--add-dir <ruta>` por
 ## Normas
 
 - Specs y changes **solo** se editan en este repo; el código, solo en los repos de `workspace.yaml`.
-- Gitflow en todos los repos: `ramas.integracion` es la base y las ramas de `ramas.protegidas` no reciben push directo. Cambios de rama solo con confirmación y árbol limpio; actualizaciones `pull --ff-only`; nunca forzar, descartar ni hacer stash automático.
+- Gitflow en todos los repos: `ramas.integracion` es la base y las ramas de `ramas.protegidas` no reciben push directo. Cambios de rama solo con árbol limpio; actualizaciones `pull --ff-only`; nunca forzar, descartar ni hacer stash automático.
 - Paso a producción en todos los repos, incluido este: lo fusionado en `ramas.integracion` llega a `main` solo con la PR `develop → main` (merge commit), que crea el tag `vX.Y.Z` y, en los repos de código, despliega. Un trabajo no está terminado mientras siga solo en `develop`; en los repos de código, el back va antes que un front que dependa de él. Al fusionarla, el workflow «Sincronizar develop con main» (`.github/workflows/sync-develop.yml`) abre y fusiona la PR `main → develop` para que las dos ramas no diverjan; si no puede (conflictos o reglas), la deja abierta para hacerlo a mano.
 - Misma rama `feature/<change>` en cada repo afectado. Referencia el change y su seguimiento en commits y PRs (ver «Seguimiento»).
 - Las ramas de trabajo viven lo que su PR: los repos tienen activado *Automatically delete head branches*, así que GitHub borra la remota al fusionar, y la «Reconciliación» borra la local.
@@ -34,16 +34,16 @@ Sesión de trabajo: abrir Claude Code en este repo con un `--add-dir <ruta>` por
 - La referencia `<ref>` (`<repo>#<n>` en `github`, `AB#<n>` en `azure-boards`) es la primera línea del `proposal.md`: `Seguimiento: <ref>`.
 - `github`: `propose` crea o vincula el issue y le pone la etiqueta de propuesta; `apply` lo marca en curso y lo asigna; `archive` lo deja cerrado, con un comentario que resume sus PRs y commits.
   - **Vínculo con las PRs.** Las PRs de los repos de código y la PR de specs de `archive` terminan con `Closes <ref>`: así aparecen en *Development* del issue y en «Linked pull requests» del Project, y la primera que se fusiona en `ramas.integracion` (rama por defecto) cierra el issue. Las demás PRs del repo de specs (la de la propuesta, por ejemplo) llevan `Refs <ref>`, porque fusionarlas no termina el change. Los commits llevan siempre `Refs <ref>`: un `Closes` en un commit cerraría el issue al subirlo.
-- **Project (`github`, si existe `seguimiento.project`).** Cada cambio de fase del issue (etiqueta o cierre) también lo mueve en el Project, dentro de la misma confirmación: `gh project item-add <numero> --owner <owner> --url <url del issue> --format json --jq .id` (si ya está, devuelve su item) y `gh project item-edit --id <item> --project-id <id> --field-id <id de Status> --single-select-option-id <id de la opción>`. El id del Project sale de `gh project view <numero> --owner <owner> --format json --jq .id`; los de Status y su opción `project.estados.<fase>`, de `gh project field-list <numero> --owner <owner> --format json` buscando por nombre. No guardes ids en ficheros. Si la opción no existe o falla, avisa y sigue: la etiqueta manda.
+- **Project (`github`, si existe `seguimiento.project`).** Cada cambio de fase del issue (etiqueta o cierre) también lo mueve en el Project, en el mismo paso: `gh project item-add <numero> --owner <owner> --url <url del issue> --format json --jq .id` (si ya está, devuelve su item) y `gh project item-edit --id <item> --project-id <id> --field-id <id de Status> --single-select-option-id <id de la opción>`. El id del Project sale de `gh project view <numero> --owner <owner> --format json --jq .id`; los de Status y su opción `project.estados.<fase>`, de `gh project field-list <numero> --owner <owner> --format json` buscando por nombre. No guardes ids en ficheros. Si la opción no existe o falla, avisa y sigue: la etiqueta manda.
   - **Fases del Project.** `idea` → `propuesta` (`propose`) → `en_curso` (`apply`) → `en_develop` (`archive`: todo fusionado en `ramas.integracion`) → `hecho` (la «Reconciliación», cuando todas sus PRs han llegado a `main`). Un trabajo no está hecho mientras siga solo en `develop`.
 - `azure-boards`: el work item es del tipo `seguimiento.tipo_work_item`; `propose` lo crea o vincula con la etiqueta de tipo de change y, al proponer, lo pasa a `estados.en_curso` y lo asigna; `apply` solo corrige lo que falte (estado o asignado); las PRs de código llevan `#<n>` (Azure Repos lo enlaza); la PR de specs de `archive` lleva `Fixes #<n>` y, al completarse con *Complete associated work items*, lo pasa a `estados.cerrado`. `<n>` sale de `Seguimiento: AB#<n>` (se acepta también `#<n>`).
 - **Tipo de change (etiqueta, `azure-boards`).** El proceso Basic no distingue bug de feature en el tipo de work item, así que el tipo va como **una** etiqueta, con el mismo vocabulario que los commits: comportamiento nuevo `feature`, corrección de un defecto o bug `fix`, reestructurar sin cambiar comportamiento `refactor`, solo documentación `docs`, solo pruebas `test`, tooling/dependencias/CI/procesos `chore`, publicación `release`. Se infiere de la descripción y, cuando existe, del `Why` del `proposal.md`; si es ambiguo, se elige el más cercano y se dice. Al reconciliar etiquetas, quita cualquier otra etiqueta de este vocabulario y conserva las demás. Azure sustituye la lista entera: escríbela separada por `; `.
 - **Asignado (`azure-boards`).** La cuenta de Azure autenticada: `az account show --query user.name -o tsv`. Nunca uses el email de git (puede no ser el de la cuenta de Azure). Tras actualizar, lee `System.AssignedTo`; si Azure rechazó la cuenta o el campo sigue vacío, no reintentes con otro valor: avisa y sigue sin asignar. Si el work item ya tiene asignado, no lo cambies.
-- Toda escritura en el issue o work item (crear, comentar, etiquetar, asignar, cambiar de estado) se confirma antes con el usuario, salvo crear el work item en `propose` con `azure-boards`, que se hace sin preguntar. Las etiquetas no se crean desde los commands.
+- Las escrituras en el issue o work item (crear, comentar, etiquetar, asignar, cambiar de estado) son parte del gitflow automático: se hacen sin preguntar y se informan. Las etiquetas no se crean desde los commands.
 
 ## Reconciliación
 
-Procedimiento común con el que empiezan `propose`, `apply` y `archive`, y con el que termina `archive`. Recorre este repo (ruta `.`) y cada repo de `workspace.yaml`; primero muestra una tabla con lo que haría y pide **una** confirmación para todo, y después lo ejecuta. Nunca borra trabajo que no esté en `origin/<ramas.integracion>` ni toca un árbol con cambios sin commitear.
+Procedimiento común con el que empiezan `propose`, `apply` y `archive`, y con el que termina `archive`. Recorre este repo (ruta `.`) y cada repo de `workspace.yaml`, lo ejecuta sin preguntar y muestra una tabla con lo que hizo. Nunca borra trabajo que no esté en `origin/<ramas.integracion>` ni toca un árbol con cambios sin commitear.
 
 1. `git -C "<ruta>" fetch origin --prune`.
 2. **Rama actual.** Si es `ramas.integracion` y el árbol está limpio, `git -C "<ruta>" pull --ff-only`. Si es una rama de trabajo ya fusionada (`git -C "<ruta>" rev-list --count origin/<integracion>..HEAD` es 0) y su remota ya no existe, cambia a `ramas.integracion` y actualízala. Con cambios sin commitear, no cambia de rama: solo lo informa.
@@ -51,6 +51,28 @@ Procedimiento común con el que empiezan `propose`, `apply` y `archive`, y con e
 4. **Ramas remotas.** Una `origin/<rama>` de trabajo con `rev-list` 0 y sin PR abierta (`gh pr list --repo <repo> --head <rama> --state open`) se borra con `git -C "<ruta>" push origin --delete <rama>`. Normalmente no queda ninguna: GitHub las borra al fusionar.
 5. **Paso a producción.** Si `git -C "<ruta>" rev-list --count origin/main..origin/<integracion>` es mayor que 0, informa de que ese repo tiene trabajo pendiente de la PR `develop → main`.
 6. **Fase `hecho` (`github` con `seguimiento.project`).** Para cada issue del Project en `project.estados.en_develop`, busca sus PRs fusionadas en cada repo (`gh pr list --repo <repo> --state merged --search "<ref> in:body" --json number,mergeCommit`). Si los merge commits de todas están en `origin/main` (`git merge-base --is-ancestor <sha> origin/main`), pásalo a `project.estados.hecho` según «Project».
+
+## Gitflow automático
+
+Los commands ejecutan el gitflow **sin pedir confirmación**, y al terminar cada paso informan de lo que hicieron (rama, commit, PR, issue y Project, con sus URLs):
+
+- crear ramas `feature/<change>` o cambiar a ellas, con el árbol limpio;
+- commitear con la convención Montrel, hacer push, crear PRs con el título y el cuerpo que redactan y fusionarlas;
+- escribir en el issue o work item y en el Project;
+- compilar antes de implementar, revisar `revision_docs` y reconciliar los repos.
+
+**Fusión de PRs.** Toda PR que crea un command se fusiona con merge commit (`gh pr merge --merge`) en cuanto pasan sus checks obligatorios (`gh pr checks --watch --required`).
+
+- **Checks y reglas:** nunca se saltan, ni con `--admin` ni con nada parecido. Si un check falla, se para y se informa.
+- **Paso a producción** (`develop → main`): despliega, así que se abre solo cuando el usuario lo pide («llévalo a producción»). Una vez abierto, se fusiona igual, y después se comprueba el despliegue: el workflow de CI de `main` termina en verde y crea su tag.
+
+Siguen preguntando con AskUserQuestion solo en estos casos:
+
+- **Ambigüedad real:** qué change, qué construir, qué repo cuando no se deduce, o una decisión de diseño.
+- **Algo falla o choca:** una build o un test, un conflicto, un push rechazado, una PR ya abierta que no es la esperada.
+- **Trabajo que no es del gitflow:** cambios sin commitear ajenos al change, ramas con commits sin fusionar, instalar software o cambiar ajustes de GitHub.
+
+Las reglas de seguridad no cambian: nunca `--force`, `--no-verify`, `--amend`, `git add -A`, stash automático ni borrar trabajo que no esté en `ramas.integracion`.
 
 ## Comandos Montrel
 

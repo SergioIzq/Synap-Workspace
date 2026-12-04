@@ -23,7 +23,7 @@ Este repo de specs también se valida en los pasos 1 y 2 (ruta `.`).
 
 Para cada repositorio disponible, ejecuta `git -C "<ruta>" rev-parse --abbrev-ref HEAD`.
 
-Si todos están en `ramas.integracion`, continúa. Si alguno está en otra rama, muestra una tabla `repositorio → rama` y pregunta con AskUserQuestion si quiere cambiarlos a `ramas.integracion`.
+Si todos están en `ramas.integracion`, continúa. Si alguno está en otra rama, muestra una tabla `repositorio → rama` y cámbialos a `ramas.integracion` sin preguntar si su árbol está limpio y su rama ya está fusionada; si no, déjalos y avisa.
 
 - Si acepta, comprueba individualmente `git -C "<ruta>" status --porcelain`. Solo cambia de rama si el árbol está limpio y la rama existe localmente o en `origin`; nunca hagas stash automático ni descartes trabajo.
 - Si un repositorio está sucio o no tiene esa rama, no lo cambies; informa la razón y continúa.
