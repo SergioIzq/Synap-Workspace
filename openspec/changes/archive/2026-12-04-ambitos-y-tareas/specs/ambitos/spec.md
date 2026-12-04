@@ -24,7 +24,7 @@ El sistema SHALL permitir a un usuario autenticado crear ámbitos, que son eleme
 - **THEN** los elementos ya creados conservan el tipo «Cliente» y los nuevos hijos directos del ámbito sugieren «Cuenta»
 
 ### Requirement: Elementos anidados a cualquier profundidad
-El sistema SHALL permitir crear un elemento como hijo de cualquier elemento no archivado del mismo usuario, sin límite de profundidad. Cada elemento SHALL tener un nombre no vacío de 100 caracteres como máximo, único entre sus hermanos sin distinguir mayúsculas ni acentos; un tipo opcional de 40 caracteres como máximo; un color de una paleta fija y un icono de un conjunto fijo, ambos opcionales. Al crear un hijo, el sistema SHALL proponer como tipo el nombre de nivel del ámbito que corresponde a su profundidad, si existe; el usuario SHALL poder cambiarlo o dejarlo vacío. Un elemento sin color ni icono SHALL mostrarse con los de su ancestro más cercano que los tenga.
+El sistema SHALL permitir crear un elemento como hijo de cualquier elemento no archivado del mismo usuario, sin límite de profundidad. Cada elemento SHALL tener un nombre no vacío de 100 caracteres como máximo, único entre sus hermanos sin distinguir mayúsculas ni acentos; un tipo opcional de 40 caracteres como máximo; un color de una paleta fija y un icono de un conjunto fijo, ambos opcionales. Al crear un hijo, el sistema SHALL proponer como tipo el nombre de nivel del ámbito que corresponde a su profundidad, si existe; el usuario SHALL poder cambiarlo o dejarlo vacío. Un elemento sin color ni icono SHALL mostrarse con los de su ancestro más cercano que los tenga. Los hermanos, incluidos los ámbitos entre sí, SHALL tener un orden manual que el usuario cambia indicando el nuevo orden de todos los hermanos no archivados; el sistema SHALL rechazar una reordenación que omita alguno o incluya un elemento que no sea hermano o sea de otro usuario, sin cambiar nada. Un elemento creado o movido bajo otro padre SHALL quedar al final de sus hermanos, y un elemento archivado SHALL conservar su sitio y recuperarlo al restaurarse.
 
 #### Scenario: Hijo con tipo sugerido
 - **WHEN** un usuario crea un hijo directo de «Montrel», cuyo nivel 1 es «Cliente»
@@ -45,6 +45,18 @@ El sistema SHALL permitir crear un elemento como hijo de cualquier elemento no a
 #### Scenario: Color heredado
 - **WHEN** un elemento sin color es hijo de un ámbito de color verde
 - **THEN** la web lo muestra en verde
+
+#### Scenario: Reordenar hermanos
+- **WHEN** un usuario ordena los hijos de «Universidad» como «Primero», «Segundo», «Tercero» y «Cuarto»
+- **THEN** el orden se guarda y el árbol y la página de «Universidad» los muestran en ese orden
+
+#### Scenario: Reordenación incompleta o ajena
+- **WHEN** se pide reordenar los hijos de un elemento con una lista que omite alguno o incluye un elemento que no es hermano o es de otro usuario
+- **THEN** el sistema lo rechaza y el orden no cambia
+
+#### Scenario: Nuevo al final
+- **WHEN** un usuario crea un hijo en un elemento que ya tiene tres hijos ordenados
+- **THEN** el nuevo hijo aparece el cuarto
 
 ### Requirement: Editar y mover elementos
 El sistema SHALL permitir cambiar el nombre, el tipo, el color y el icono de un elemento, y moverlo bajo otro elemento no archivado del mismo usuario, de cualquier ámbito, o convertirlo en ámbito. Mover un elemento SHALL llevar consigo todo su subárbol, sus tareas y sus notas. El sistema SHALL rechazar mover un elemento bajo sí mismo o bajo uno de sus descendientes, y cualquier cambio que deje dos hermanos con el mismo nombre.
@@ -109,12 +121,16 @@ Todo elemento SHALL ser leído, cambiado, movido, archivado o borrado solo por e
 - **WHEN** se borra la cuenta de un usuario
 - **THEN** se borran todos sus ámbitos y elementos
 
-### Requirement: [FRONT] Árbol lateral de ámbitos
-La web SHALL mostrar los ámbitos no archivados del usuario como un árbol desplegable en el panel lateral en pantallas de 768px o más, y en una página «Ámbitos» accesible desde la navegación en pantallas más estrechas. Cada nodo SHALL mostrar su icono, su color, su nombre y su número de tareas pendientes cuando es mayor que cero. El árbol SHALL recordar en ese dispositivo qué nodos están desplegados, SHALL marcar el elemento abierto y SHALL permitir crear un ámbito y crear un hijo desde cualquier nodo.
+### Requirement: [FRONT] Árbol de ámbitos
+La web SHALL mostrar los ámbitos no archivados del usuario como un árbol desplegable dentro de la sección «Ámbitos», accesible desde la navegación. En pantallas de 768px o más, la sección SHALL presentarse como maestro-detalle: una columna estrecha con el árbol, siempre visible mientras se navega por la sección, y a su derecha la página del elemento seleccionado; sin elemento seleccionado, esa zona SHALL invitar a elegir o crear uno. En pantallas más estrechas, la sección SHALL mostrar solo el árbol y la página de elemento SHALL ocupar la pantalla. Cada nodo SHALL mostrar su icono, su color, su nombre y su número de tareas pendientes cuando es mayor que cero. El árbol SHALL mostrar los hermanos en su orden manual, SHALL recordar en ese dispositivo qué nodos están desplegados, SHALL marcar el elemento abierto y SHALL permitir crear un ámbito y crear un hijo desde cualquier nodo, y reordenar hermanos arrastrando un nodo entre los de su mismo padre.
 
 #### Scenario: Árbol en escritorio
-- **WHEN** un usuario con los ámbitos «Montrel» y «Universidad» abre la web en una pantalla de 1280px
-- **THEN** el panel lateral muestra ambos ámbitos con sus contadores y puede desplegarlos hasta cualquier profundidad
+- **WHEN** un usuario con los ámbitos «Montrel» y «Universidad» abre «Ámbitos» en una pantalla de 1280px
+- **THEN** ve ambos ámbitos con sus contadores en una columna a la izquierda, puede desplegarlos hasta cualquier profundidad y a la derecha se le invita a elegir un elemento
+
+#### Scenario: Seleccionar en escritorio
+- **WHEN** un usuario pulsa «ACME» en el árbol en una pantalla de 1280px
+- **THEN** la zona de la derecha muestra la página de «ACME» y el árbol sigue visible con «ACME» marcado
 
 #### Scenario: Despliegue recordado
 - **WHEN** un usuario despliega «Montrel» y recarga la página
@@ -125,7 +141,7 @@ La web SHALL mostrar los ámbitos no archivados del usuario como un árbol despl
 - **THEN** llega al árbol desde la navegación inferior y la página no requiere desplazamiento horizontal
 
 ### Requirement: [FRONT] Página de elemento
-La web SHALL ofrecer una página por elemento con su ruta de ancestros navegable, su nombre, tipo, color e icono; sus hijos no archivados como tarjetas con nombre, tipo, pendientes y una barra de progreso de tareas hechas sobre totales; sus tareas (spec `tareas`); y las notas que cuelgan directamente de él, que abren la nota al pulsarlas. Desde la página SHALL poderse editar, mover, archivar o borrar el elemento, y crear un hijo, una tarea o una nota ya asignada a él.
+La web SHALL ofrecer una página por elemento con su ruta de ancestros navegable, su nombre, tipo, color e icono; sus hijos no archivados, en su orden manual, como tarjetas que pueden reordenarse arrastrándolas, con nombre, tipo, pendientes y una barra de progreso de tareas hechas sobre totales; sus tareas (spec `tareas`); y las notas que cuelgan directamente de él, que abren la nota al pulsarlas. Desde la página SHALL poderse editar, mover, archivar o borrar el elemento, y crear un hijo, una tarea o una nota ya asignada a él. En pantallas de 768px o más, la página SHALL mostrarse en la zona de detalle de la sección «Ámbitos», junto al árbol.
 
 #### Scenario: Página de un cliente
 - **WHEN** un usuario abre el cliente «ACME», que tiene los proyectos «Web» y «App»

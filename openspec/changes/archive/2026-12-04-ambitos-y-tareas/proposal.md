@@ -6,11 +6,11 @@ Synap captura bien, pero no organiza: las notas viven en una lista plana con eti
 
 ## What Changes
 
-- **Ámbitos como árbol libre.** Un ámbito (p. ej. «Montrel», «Universidad») es un elemento raíz que contiene elementos anidados a cualquier profundidad. Cada ámbito define opcionalmente los nombres de sus niveles (Cliente → Proyecto; Año → Cuatrimestre → Asignatura) para sugerir el tipo al crear un hijo, sin obligar. Cada elemento tiene nombre, tipo opcional, color e icono; se puede renombrar, mover, archivar y restaurar.
+- **Ámbitos como árbol libre.** Un ámbito (p. ej. «Montrel», «Universidad») es un elemento raíz que contiene elementos anidados a cualquier profundidad. Cada ámbito define opcionalmente los nombres de sus niveles (Cliente → Proyecto; Año → Cuatrimestre → Asignatura) para sugerir el tipo al crear un hijo, sin obligar. Cada elemento tiene nombre, tipo opcional, color e icono; se puede renombrar, mover, archivar y restaurar, y los hermanos se ordenan a mano.
 - **Tareas, entidad nueva distinta de las notas.** Una tarea pertenece a un elemento y tiene título, descripción, estado (por hacer / en curso / hecha), fecha límite opcional, prioridad y una checklist de ítems marcables y ordenables con progreso (3/5).
 - **Recordatorios ligados a tareas.** Un recordatorio puede ligarse a una tarea igual que hoy a una nota; se entrega por Telegram con los mismos botones y un enlace a la tarea.
 - **Notas en un elemento.** Una nota puede colgarse opcionalmente de un elemento.
-- **Vistas web.** Árbol lateral desplegable de ámbitos con contador de tareas pendientes por elemento; página de elemento con sus hijos como tarjetas con progreso, sus tareas (lista o tablero por estado) y sus notas.
+- **Vistas web.** Sección «Ámbitos» con árbol desplegable (maestro-detalle en escritorio: árbol a la izquierda y elemento seleccionado a la derecha) con contador de tareas pendientes por elemento; página de elemento con sus hijos como tarjetas con progreso, sus tareas (lista o tablero por estado) y sus notas.
 - **Tareas en el calendario.** La vista «Calendario» muestra las tareas con fecha límite como elementos de día completo con el color de su elemento, de solo lectura y enlazadas a su detalle, con un interruptor «Mostrar tareas».
 
 ## Capabilities
@@ -41,4 +41,4 @@ Synap captura bien, pero no organiza: las notas viven en una lista plana con eti
 ## Impact
 
 - `back`: tablas nuevas y columnas opcionales en recordatorios y notas (migración EF Core aditiva), endpoints REST (incluido el listado de tareas por fecha límite) y mensaje de recordatorio.
-- `front`: feature nueva con signal store, árbol en el layout y cambios en notas, recordatorios y la vista Calendario (`features/calendar`). Sin dependencias externas nuevas.
+- `front`: feature nueva con signal store, sección «Ámbitos» maestro-detalle y cambios en notas, recordatorios y la vista Calendario (`features/calendar`). Sin dependencias externas nuevas.
