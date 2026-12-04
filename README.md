@@ -72,7 +72,8 @@ Reglas que conviene tener presentes:
 
 - Specs y changes solo se editan aquí; el código, solo en `Synap-Backend` y `Synap-Frontend`.
 - `main` está protegida en los tres repos: todo entra por PR, nunca por push directo, y nunca se fuerza un push.
-- Se archiva solo cuando las PRs de todos los repos afectados están mergeadas, porque las specs describen lo que ya está en `main`.
+- Se archiva solo cuando las PRs de código de todos los repos afectados están fusionadas en `develop`: `/montrel:archive` lo comprueba y se detiene si falta alguna.
+- GitHub borra la rama de una PR al fusionarla (*Automatically delete head branches*, activado en los tres repos).
 - Nada irreversible sin confirmación: ni commit, ni push, ni cambio de rama.
 
 ## Seguimiento con GitHub Issues
@@ -84,8 +85,9 @@ Reglas que conviene tener presentes:
 | Idea | Issue con etiqueta `idea`: es el backlog |
 | `/montrel:propose #12` | Lee el issue como entrada, comenta la ruta del change y pasa a `propuesta` |
 | `/montrel:apply` | Pasa a `en-curso` y se te asigna |
-| `/montrel:pull-request` | Cada PR de código lleva `Refs SergioIzq/Synap-Workspace#12`: el issue muestra las PRs de los dos repos |
-| `/montrel:archive` | El commit lleva `Closes SergioIzq/Synap-Workspace#12`: el issue se cierra al mergear esa PR |
+| `/montrel:pull-request` | Cada PR de código lleva `Closes SergioIzq/Synap-Workspace#12`: queda vinculada al issue (*Development* y «Linked pull requests» del Project) y la primera que se fusiona en `develop` lo cierra |
+| `/montrel:archive` | Con las PRs de código ya fusionadas, abre la de specs (también con `Closes`), comenta en el issue sus PRs, commits y lo pendiente de producción, lo deja cerrado y en «En develop», y reconcilia los repos |
+| Reconciliación | Al empezar `propose`, `apply` y `archive`: `develop` al día, ramas fusionadas borradas y los issues cuyo código ya está en `main` pasan a «Hecho» |
 
 El change recuerda su issue con la primera línea de su `proposal.md`: `Seguimiento: SergioIzq/Synap-Workspace#12`. Cada escritura en GitHub se confirma antes, y las etiquetas `idea`, `propuesta` y `en-curso` deben existir en el repo (los commands no las crean). La configuración está en el bloque `seguimiento` de `workspace.yaml`.
 
