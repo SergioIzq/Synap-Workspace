@@ -19,6 +19,7 @@ Sesión de trabajo: abrir Claude Code en este repo con un `--add-dir <ruta>` por
 
 - Specs y changes **solo** se editan en este repo; el código, solo en los repos de `workspace.yaml`.
 - Gitflow en todos los repos: `ramas.integracion` es la base y las ramas de `ramas.protegidas` no reciben push directo. Cambios de rama solo con confirmación y árbol limpio; actualizaciones `pull --ff-only`; nunca forzar, descartar ni hacer stash automático.
+- Paso a producción en todos los repos, incluido este: lo fusionado en `ramas.integracion` llega a `main` solo con la PR `develop → main` (merge commit), que crea el tag `vX.Y.Z` y, en los repos de código, despliega. Un trabajo no está terminado mientras siga solo en `develop`; en los repos de código, el back va antes que un front que dependa de él. Al fusionarla, el workflow «Sincronizar develop con main» (`.github/workflows/sync-develop.yml`) abre y fusiona la PR `main → develop` para que las dos ramas no diverjan; si no puede (conflictos o reglas), la deja abierta para hacerlo a mano.
 - Misma rama `feature/<change>` en cada repo afectado. Referencia el change y su seguimiento en commits y PRs (ver «Seguimiento»).
 - `tasks.md` se agrupa por repo con cabeceras `## N. <nombre> (<id>)` tomadas de `workspace.yaml`.
 - Archivar un change cuando su implementación esté terminada: `/montrel:archive` abre después las PRs contra `ramas.integracion` de cada repo con cambios y del repo de specs, y cierra el issue.
