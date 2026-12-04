@@ -12,6 +12,7 @@ ramas:
 # - tipo: github | azure-boards | ninguno. Referencia del change (<ref>): github -> <repo>#<n>; azure-boards -> AB#<n>.
 # - repo: (github) owner/nombre del repo donde viven los issues.
 # - etiquetas: (github) etiqueta de cada fase; deben existir en el repo, los commands no las crean.
+# - project: (github, opcional) Project v2 que refleja la fase en su campo Status; las opciones deben existir, los commands no las crean.
 seguimiento:
   tipo: github
   repo: SergioIzq/Synap-Workspace
@@ -19,6 +20,15 @@ seguimiento:
     idea: idea
     propuesta: propuesta
     en_curso: en-curso
+  # (github, opcional) Project v2 donde cada cambio de fase mueve también el issue. estados: opción del campo Status por fase.
+  project:
+    owner: SergioIzq
+    numero: 5
+    estados:
+      idea: Idea
+      propuesta: Propuesta
+      en_curso: En curso
+      hecho: Hecho
 
 # Grafo graphify unificado (/montrel:graph).
 # - excluir: prefijos de source_file que se quitan de cada grafo antes de fusionar.

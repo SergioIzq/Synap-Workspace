@@ -98,7 +98,7 @@ Solo si el proposal archivado empieza con `Seguimiento: <ref>` y `seguimiento.ti
 2. Si ya está cerrado (`CLOSED` o `seguimiento.estados.cerrado`), dilo y termina el paso.
 3. Muestra el issue (título, asignado, URL) y el comentario de cierre que se añadirá: `Cerrado al archivar el change \`<change>\`. PRs:` seguido de `<prs>`. Pregunta mediante AskUserQuestion si cerrarlo ahora o dejarlo abierto.
 4. Tras confirmar, escribe el comentario en `<tmp>/issue-cierre.md` (UTF-8 sin BOM) y ciérralo:
-   - **`github`:** `gh issue close <n> --repo <seguimiento.repo> --reason completed --comment "$(cat <tmp>/issue-cierre.md)"`. Si tiene la etiqueta `seguimiento.etiquetas.en_curso`, quítala con `gh issue edit <n> --repo <seguimiento.repo> --remove-label "<etiqueta>"`.
+   - **`github`:** `gh issue close <n> --repo <seguimiento.repo> --reason completed --comment "$(cat <tmp>/issue-cierre.md)"`. Si tiene la etiqueta `seguimiento.etiquetas.en_curso`, quítala con `gh issue edit <n> --repo <seguimiento.repo> --remove-label "<etiqueta>"`. Con `seguimiento.project`, ponlo en `project.estados.hecho` según «Project» de AGENTS.md.
    - **`azure-boards`:** `az boards work-item update --id <n> --organization "https://dev.azure.com/<seguimiento.organization>/" --state "<seguimiento.estados.cerrado>" --discussion "@<tmp>/issue-cierre.md" --output json`.
 5. Verifica releyendo el estado como en el punto 1. Si la CLI no está autenticada o el cierre falla, avisa y continúa.
 

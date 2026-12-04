@@ -28,7 +28,7 @@ Propón un nuevo change de OpenSpec para el cliente de `workspace.yaml` y genera
    - Las delta specs van contra `openspec/specs/` de este repo. Nunca leas ni uses el `openspec/` de los repos de código.
    - Si el change toca comportamiento existente que aún no tiene spec, descríbelo como `ADDED` con el comportamiento resultante.
 5. Usa TodoWrite para seguir el progreso de los artefactos.
-6. Con `github` y `<ref>`, pregunta mediante AskUserQuestion si actualizar el issue: comentario con la ruta del change (`openspec/changes/<change>/`) y etiqueta `etiquetas.propuesta` en lugar de `etiquetas.idea` (`gh issue comment <n> --repo <repo> --body-file <fichero>` y `gh issue edit <n> --repo <repo> --add-label <propuesta> --remove-label <idea>`). Si la etiqueta no existe en el repo, avisa y no la crees.
+6. Con `github` y `<ref>`, pregunta mediante AskUserQuestion si actualizar el issue: comentario con la ruta del change (`openspec/changes/<change>/`) y etiqueta `etiquetas.propuesta` en lugar de `etiquetas.idea` (`gh issue comment <n> --repo <repo> --body-file <fichero>` y `gh issue edit <n> --repo <repo> --add-label <propuesta> --remove-label <idea>`). Si la etiqueta no existe en el repo, avisa y no la crees. Con `seguimiento.project`, en la misma confirmación (también si el issue se acaba de crear en el paso 2) ponlo en `project.estados.propuesta` según «Project» de AGENTS.md.
 7. Anota el nombre del change, su ruta y `<ref>`; indica que el siguiente paso es `/comando:apply <change>`.
 
 ## Reglas
