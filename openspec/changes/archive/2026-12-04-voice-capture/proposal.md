@@ -1,5 +1,7 @@
 Seguimiento: AB#4
 
+> **Descartado el 2026-12-04 sin implementar** (issue SergioIzq/Synap-Workspace#8, cerrado como «not planned»). La captura por voz ya entra por el bot de Telegram (change `captura-por-telegram`); el Atajo de iOS con audio y el micrófono de la web quedan fuera. Se archiva para no dejarlo activo; no añade specs.
+
 # Proposal
 
 ## Why

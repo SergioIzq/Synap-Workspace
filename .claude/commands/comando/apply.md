@@ -12,6 +12,10 @@ Implementa las tareas de un change OpenSpec en los repos de código de `workspac
 
 **Entrada:** nombre opcional del change. Si sigue ambiguo tras revisar el contexto, pregunta; nunca elijas a ciegas.
 
+## Paso 0 — reconciliar
+
+Ejecuta la «Reconciliación» de AGENTS.md antes de crear ramas: `feature/<change>` debe salir de `ramas.integracion` al día. Si la rama del change ya existe en algún repo, no la toques.
+
 ## Paso 1 — resolver change, repos afectados y ramas
 
 1. Resuelve el change (si falta y hay varias opciones, `openspec list --json` y AskUserQuestion). Indica `Using change: <name>` y cómo reemplazarlo.

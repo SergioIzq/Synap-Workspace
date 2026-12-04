@@ -28,7 +28,8 @@ seguimiento:
       idea: Idea
       propuesta: Propuesta
       en_curso: En curso
-      hecho: Hecho
+      en_develop: En develop   # archive: todo fusionado en develop
+      hecho: Hecho             # la reconciliación: todo en main
 
 # Grafo graphify unificado (/montrel:graph).
 # - excluir: prefijos de source_file que se quitan de cada grafo antes de fusionar.

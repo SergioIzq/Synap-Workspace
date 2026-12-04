@@ -1,5 +1,7 @@
 Seguimiento: AB#3
 
+> **Descartado el 2026-12-04 sin implementar** (issue SergioIzq/Synap-Workspace#6, cerrado como «not planned»). Se archiva para no dejarlo activo; no añade specs. Si se retoma, será con un change nuevo.
+
 # Proposal
 
 ## Why

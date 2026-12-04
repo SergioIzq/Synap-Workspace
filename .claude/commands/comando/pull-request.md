@@ -23,7 +23,8 @@ decidido el repo, la rama origen y la base. En este modo:
 - Paso 4: no aplica (la rama origen es `feature/<change>`).
 - Paso 7: si ya existe una PR abierta desde esa rama, no crees otra ni preguntes: devuelve su número y
   URL y termina.
-- Paso 8: el change ya está archivado; búscalo en `openspec/changes/archive/*-<change>/`.
+- Paso 8: el change puede estar activo (PRs de código, que archive abre antes de archivar) o ya archivado
+  (PR de specs); búscalo en `openspec/changes/<change>/` y en `openspec/changes/archive/*-<change>/`.
 - Se mantienen las confirmaciones del commit (paso 5) y del título y cuerpo de la PR (paso 9).
 - Termina devolviendo el número y la URL de la PR para que archive los anote.
 
@@ -197,9 +198,17 @@ decidido el repo, la rama origen y la base. En este modo:
    - **Motivo de los cambios / Descripción de la solución**: busca en este repo de specs (`openspec list
      --json` y `openspec/changes/archive/`) un change de OpenSpec ligado a esta rama — un change
      archivado o activo cuyo nombre coincida con el de la rama (`feature/<change>`) o esté referenciado en
-     los mensajes de commit. Si el `proposal.md` empieza con `Seguimiento: <ref>`, termina el cuerpo con
-     `Refs <ref>` (seguimiento `github`) o con `<ref>` (`azure-boards`), para que la plataforma vincule la PR.
-     En los repos de código nunca uses `Closes`/`Fixes`: el issue lo cierra `/comando:archive` tras abrir las PRs. Si lo encuentras, lee su `proposal.md` (razón → Motivo) y `design.md`/`tasks.md`
+     los mensajes de commit. Si el `proposal.md` empieza con `Seguimiento: <ref>`, termina el cuerpo con la
+     referencia según «Seguimiento» de AGENTS.md:
+     - **`github`:**
+       - `Closes <ref>` en los repos de código, y en el repo de specs en modo archive. Así la PR aparece en
+         *Development* del issue y en «Linked pull requests» del Project, y la primera que se fusiona en la
+         rama por defecto cierra el issue.
+       - `Refs <ref>` en el resto de PRs del repo de specs (la de la propuesta, por ejemplo), porque
+         fusionarlas no termina el change.
+     - **`azure-boards`:** `<ref>`.
+
+     Si lo encuentras, lee su `proposal.md` (razón → Motivo) y `design.md`/`tasks.md`
      (enfoque tomado → Descripción). **Si no hay ningún change que coincida**, derívalos directamente de
      los mensajes de commit y del diff, y dilo explícitamente: son una inferencia, no una razón verificada
      — no la disfraces de otra cosa.
@@ -223,7 +232,7 @@ decidido el repo, la rama origen y la base. En este modo:
      - <fichero 2>
      ```
 
-   El cuerpo termina en esas secciones (y en `Refs <ref>` cuando corresponda): no añadas
+   El cuerpo termina en esas secciones (y en `Closes <ref>` o `Refs <ref>` según el paso 8): no añadas
    «🤖 Generated with Claude Code» ni ninguna otra línea de atribución de Claude.
 
    Muestra el título y el cuerpo redactados al usuario y espera su confirmación (o sus cambios) antes de

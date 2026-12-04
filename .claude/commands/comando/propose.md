@@ -14,6 +14,7 @@ Propón un nuevo change de OpenSpec para el cliente de `workspace.yaml` y genera
 
 ## Pasos
 
+0. Ejecuta la «Reconciliación» de AGENTS.md: el change debe partir de `ramas.integracion` al día y sin ramas fusionadas de changes anteriores.
 1. Si no hay entrada, pregunta mediante AskUserQuestion qué quiere construir o corregir. Deriva un nombre kebab-case y no continúes hasta entender la intención.
 2. Resuelve la referencia de seguimiento `<ref>` según `seguimiento.tipo` de `workspace.yaml`:
    - **`github`:** si la entrada es `#<n>` o la URL de un issue de `seguimiento.repo`, léelo con `gh issue view <n> --repo <repo> --json number,title,body,labels,url` y úsalo como descripción del trabajo. Si no, pregunta mediante AskUserQuestion si crear un issue, vincular uno existente (`#<n>`) o seguir sin issue. Para crearlo, muestra título y cuerpo (la intención en dos o tres líneas; el detalle vivirá en el change), espera confirmación y ejecuta `gh issue create --repo <repo> --title "<título>" --body-file <fichero UTF-8 sin BOM> --label <etiquetas.propuesta>`. `<ref>` es `<repo>#<n>`.
