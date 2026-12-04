@@ -181,11 +181,19 @@ A user SHALL be able to ask for their briefing on demand and receive it straight
 - **THEN** it contains only their own notes and reminders, whichever way they asked
 
 ### Requirement: El briefing incluye los eventos del día
-Para un usuario con un calendario conectado, el briefing SHALL incluir una sección con los eventos de su calendario principal en el día local que se resume, ordenados por hora de inicio, cada uno con su título y su hora local de inicio, o indicando que dura todo el día. Bajo cada evento SHALL enlazar como mucho un número de notas relacionadas que fija el sistema, buscadas por el sentido y las palabras del título del evento entre las notas del propio usuario, y SHALL omitir el enlace cuando ninguna nota es lo bastante relevante. La sección SHALL ser la primera del briefing, SHALL omitirse cuando el día no tiene eventos, y SHALL indicar el total cuando muestra solo algunos. Los eventos SHALL contar como contenido: un día con eventos y nada más no es un día vacío. Esto SHALL aplicarse igual al briefing automático y al pedido bajo demanda.
+Para un usuario con un calendario conectado, el briefing SHALL incluir una sección con los eventos de sus calendarios activos en el día local que se resume, leídos de la copia de Synap, ordenados por hora de inicio, cada uno con su título y su hora local de inicio, o indicando que dura todo el día. Cuando el día tiene eventos de calendarios de Trabajo y de Personal, la sección SHALL agruparlos bajo «Trabajo» y «Personal», en ese orden; si solo hay de uno, SHALL listarlos sin agrupar. Bajo cada evento SHALL enlazar como mucho un número de notas relacionadas que fija el sistema, buscadas por el sentido y las palabras del título del evento entre las notas del propio usuario, y SHALL omitir el enlace cuando ninguna nota es lo bastante relevante. La sección SHALL ser la primera del briefing, SHALL omitirse cuando el día no tiene eventos, y SHALL indicar el total cuando muestra solo algunos. Los eventos SHALL contar como contenido: un día con eventos y nada más no es un día vacío. Esto SHALL aplicarse igual al briefing automático y al pedido bajo demanda.
 
 #### Scenario: Eventos del día
 - **WHEN** un usuario con calendario conectado tiene tres reuniones hoy
 - **THEN** el briefing empieza con una sección que las lista por hora de inicio con su título y su hora local
+
+#### Scenario: Eventos de trabajo y personales
+- **WHEN** un usuario tiene hoy dos reuniones en un calendario de Trabajo y una cena en uno Personal
+- **THEN** la sección muestra las reuniones bajo «Trabajo» y la cena bajo «Personal»
+
+#### Scenario: Calendario desactivado fuera del briefing
+- **WHEN** un usuario tiene eventos hoy en un calendario que ha desactivado
+- **THEN** esos eventos no aparecen en el briefing
 
 #### Scenario: Evento con notas relacionadas
 - **WHEN** el usuario tiene hoy una "Revisión de código del módulo de pagos" y notas sobre el módulo de pagos
@@ -212,16 +220,55 @@ Para un usuario con un calendario conectado, el briefing SHALL incluir una secci
 - **THEN** no aparece ninguna sección de calendario ni ningún aviso sobre el calendario
 
 ### Requirement: Un calendario ilegible no detiene el briefing
-Cuando el calendario de un usuario conectado no puede leerse al construir el briefing, el briefing SHALL construirse y enviarse con el resto de secciones, en lugar de la sección de calendario SHALL incluir un aviso de una línea de que no se pudo leer el calendario, y cuando la conexión necesita reconectarse SHALL decir que se reconecte en Configuración. El aviso no SHALL contar como contenido: un día sin nada más que contar SHALL seguir sin enviarse de forma automática. Un fallo al leer el calendario de un usuario no SHALL impedir el briefing de los demás.
+Antes de construir el briefing de un usuario con calendario conectado, el sistema SHALL intentar sincronizar sus calendarios durante un tiempo acotado que fija el sistema, y después SHALL leer la copia, que siempre responde. Cuando la sincronización falla, no termina a tiempo o la conexión necesita reconectarse, el briefing SHALL construirse y enviarse con los eventos de la copia y una línea que diga desde cuándo no se sincroniza el calendario (o que aún no se ha podido sincronizar), y cuando la conexión necesita reconectarse SHALL añadir que se reconecte en Configuración. Ese aviso no SHALL contar como contenido: un día sin nada más que contar SHALL seguir sin enviarse de forma automática. Un fallo con el calendario de un usuario no SHALL impedir el briefing de los demás.
 
 #### Scenario: Proveedor caído al construir el briefing
-- **WHEN** el calendario de un usuario no responde a la hora de su briefing
-- **THEN** el briefing se envía con sus notas y recordatorios y una línea que dice que no se pudo leer el calendario
+- **WHEN** el servidor del calendario de un usuario no responde a la hora de su briefing
+- **THEN** el briefing se envía con los eventos de la copia, sus notas y recordatorios, y una línea que dice desde qué hora no se sincroniza el calendario
 
 #### Scenario: Conexión que necesita reconectarse
 - **WHEN** la conexión de un usuario está marcada para reconectar a la hora de su briefing
-- **THEN** el briefing incluye una línea que pide reconectar el calendario en Configuración
+- **THEN** el briefing incluye los eventos de la copia y una línea que dice desde cuándo no se sincroniza y que lo reconecte en Configuración
 
 #### Scenario: Solo el aviso
-- **WHEN** a la hora elegida el calendario no puede leerse y el usuario no tiene nada más que contar
+- **WHEN** a la hora elegida la copia no está al día, no tiene eventos ese día y el usuario no tiene nada más que contar
 - **THEN** el briefing automático no se envía y el día cuenta como resumido
+
+### Requirement: El briefing rescata notas dormidas
+El briefing SHALL incluir una sección «Para retomar» con las notas dormidas que el sistema rescata para el usuario en ese momento (specs `redescubrimiento`, «Rescate de notas dormidas relacionadas con lo reciente»). Cada nota SHALL identificarse por su título o, si no lo tiene, por un fragmento de su texto, y SHALL decir cuánto tiempo lleva sin abrirse ni editarse y con qué nota reciente se relaciona. La sección SHALL ser la última del briefing, SHALL omitirse cuando no hay nada que rescatar y, como mucho, SHALL mostrar el número de notas que fija el sistema. Las notas rescatadas SHALL contar como contenido: un día con notas para retomar y nada más no es un día vacío. Cuando un briefing con la sección se entrega, sus notas SHALL quedar registradas como mostradas, de modo que no vuelvan a rescatarse hasta pasado el periodo que fija el sistema; un briefing que no llega a entregarse no SHALL registrarlas. Esto SHALL aplicarse igual al briefing automático y al pedido bajo demanda. Que una nota aparezca en el briefing no SHALL contar como abrirla.
+
+#### Scenario: Notas para retomar
+- **WHEN** un usuario tiene una nota dormida sobre Kubernetes relacionada con la nota sobre Helm que escribió ayer
+- **THEN** el briefing incluye una sección «Para retomar» con la nota de Kubernetes, cuánto lleva sin tocarse y que se relaciona con la nota de Helm
+
+#### Scenario: Nada que retomar
+- **WHEN** ninguna nota dormida del usuario se relaciona con lo reciente
+- **THEN** la sección «Para retomar» no aparece y el resto del briefing no cambia
+
+#### Scenario: Solo notas para retomar
+- **WHEN** a la hora elegida un usuario no tiene nada más que contar que notas para retomar
+- **THEN** el briefing se envía con esa sección
+
+#### Scenario: La sección va al final
+- **WHEN** un briefing tiene notas para retomar y otras secciones
+- **THEN** la sección «Para retomar» aparece después de todas las demás
+
+#### Scenario: No se repiten al día siguiente
+- **WHEN** un briefing entregado ayer mostró una nota para retomar que sigue dormida
+- **THEN** el briefing de hoy no la vuelve a mostrar
+
+#### Scenario: Un briefing no entregado no consume el rescate
+- **WHEN** la entrega de un briefing con notas para retomar falla
+- **THEN** esas notas no quedan registradas como mostradas y el siguiente intento puede volver a incluirlas
+
+#### Scenario: Pedido bajo demanda
+- **WHEN** un usuario pide su briefing y tiene notas para retomar
+- **THEN** el briefing incluye la sección y, al entregarse, esas notas quedan registradas como mostradas
+
+#### Scenario: Aparecer no es abrir
+- **WHEN** una nota aparece en la sección «Para retomar»
+- **THEN** sigue dormida hasta que el usuario la abra o la edite
+
+#### Scenario: El análisis no está disponible
+- **WHEN** el servicio que compara notas no responde al construir el briefing
+- **THEN** el briefing se construye y se envía sin la sección «Para retomar», sin aviso, y sus notas no quedan registradas como mostradas
