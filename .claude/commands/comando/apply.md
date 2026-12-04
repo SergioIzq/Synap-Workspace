@@ -18,7 +18,7 @@ Implementa las tareas de un change OpenSpec en los repos de código de `workspac
 2. Lee `workspace.yaml` y `tasks.md`. Los repos afectados son los `<id>` de las cabeceras `## N. <nombre> (<id>)`. Si no hay cabeceras por repo o un id no existe en `workspace.yaml`, pregunta.
 3. Para cada repo afectado, ejecuta `git -C "<ruta>" branch --show-current` y muestra una tabla `repo → rama actual`. Pregunta mediante AskUserQuestion si desea crear `feature/<change>` en cada uno desde su rama actual o seguir en la actual.
 4. Si crea ramas, revisa `git -C "<ruta>" status --porcelain` en cada repo; si hay cambios, informa y no crees la rama en ese repo hasta que el usuario decida (nunca stash automático). Crea con `git -C "<ruta>" checkout -b feature/<change>`. Si ya existe, pregunta si cambiar a ella o seguir.
-5. Si `seguimiento.tipo` es `github` y el `proposal.md` empieza con `Seguimiento: <repo>#<n>`, pregunta mediante AskUserQuestion si marcar el issue en curso: `gh issue edit <n> --repo <repo> --add-label <etiquetas.en_curso> --remove-label <etiquetas.propuesta> --add-assignee @me`. Si una etiqueta no existe, avisa y no la crees.
+5. Si `seguimiento.tipo` es `github` y el `proposal.md` empieza con `Seguimiento: <repo>#<n>`, pregunta mediante AskUserQuestion si marcar el issue en curso: `gh issue edit <n> --repo <repo> --add-label <etiquetas.en_curso> --remove-label <etiquetas.propuesta> --add-assignee @me`. Si una etiqueta no existe, avisa y no la crees. Con `seguimiento.project`, en la misma confirmación ponlo en `project.estados.en_curso` según «Project» de AGENTS.md.
 
 ## Paso 2 — build previo opcional
 
