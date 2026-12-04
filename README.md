@@ -60,12 +60,12 @@ explore ──► propose ──► (PR de specs) ──► apply ──► pull
 | Comando | Qué hace | Commit |
 |---|---|---|
 | `/montrel:explore [tema]` | Clona o valida los repos de `workspace.yaml`, comprueba que están en `main` y al día (solo `--ff-only`), y explora con el grafo. No escribe código. | No |
-| `/montrel:propose <idea \| #issue>` | Crea o vincula el issue, crea el change y genera `proposal`, `design`, `tasks` (agrupado por repo) y las delta specs. Si este repo está en `main`, ofrece una rama para revisar la propuesta por PR. | No |
+| `/montrel:propose <idea \| #issue>` | Crea o vincula el issue, crea el change y genera `proposal`, `design`, `tasks` (agrupado por repo) y las delta specs. Si este repo está en una rama protegida, crea la rama del change para revisar la propuesta por PR. | No |
 | `/montrel:update [change]` | Reconcilia los artefactos cuando el plan cambia. Nunca toca código. | No |
-| `/montrel:apply [change]` | Marca el issue en curso, crea la rama del change en cada repo afectado, ejecuta su `build` si lo pides e implementa las tareas. | No |
-| `/montrel:pull-request [id] [rama]` | Un repo cada vez: commit con la convención Montrel, push y PR en GitHub con `gh`. | Sí, con confirmación |
+| `/montrel:apply [change]` | Marca el issue en curso, crea la rama del change en cada repo afectado, ejecuta su `build` e implementa las tareas. | No |
+| `/montrel:pull-request [id] [rama]` | Un repo cada vez: commit con la convención Montrel, push y PR en GitHub con `gh`, sin preguntar. | Sí, automático |
 | `/montrel:sync [change]` | Fusiona las delta specs en `specs/` sin archivar (opcional: `archive` también lo hace). | No |
-| `/montrel:archive [change]` | Archiva cuando las PRs de código están mergeadas y comitea aquí, nunca en `main`. | Sí, con confirmación |
+| `/montrel:archive [change]` | Archiva cuando las PRs de código están mergeadas y comitea aquí, nunca en `main`; cierra el issue y reconcilia los repos. | Sí, automático |
 | `/montrel:graph` | Regenera el grafo de código unificado de los dos repos. | No |
 
 Reglas que conviene tener presentes:
@@ -74,7 +74,7 @@ Reglas que conviene tener presentes:
 - `main` está protegida en los tres repos: todo entra por PR, nunca por push directo, y nunca se fuerza un push.
 - Se archiva solo cuando las PRs de código de todos los repos afectados están fusionadas en `develop`: `/montrel:archive` lo comprueba y se detiene si falta alguna.
 - GitHub borra la rama de una PR al fusionarla (*Automatically delete head branches*, activado en los tres repos).
-- Nada irreversible sin confirmación: ni commit, ni push, ni cambio de rama.
+- El gitflow es automático: ramas, commits, push, PRs, issues y Project sin preguntar (ver «Gitflow automático» en `AGENTS.md`). Las PRs se fusionan solas en cuanto pasan sus checks. El paso a producción (`develop → main`) se hace cuando se pide. Solo se pregunta ante ambigüedad, fallos o trabajo ajeno al change.
 
 ## Seguimiento con GitHub Issues
 
@@ -89,7 +89,7 @@ Reglas que conviene tener presentes:
 | `/montrel:archive` | Con las PRs de código ya fusionadas, abre la de specs (también con `Closes`), comenta en el issue sus PRs, commits y lo pendiente de producción, lo deja cerrado y en «En develop», y reconcilia los repos |
 | Reconciliación | Al empezar `propose`, `apply` y `archive`: `develop` al día, ramas fusionadas borradas y los issues cuyo código ya está en `main` pasan a «Hecho» |
 
-El change recuerda su issue con la primera línea de su `proposal.md`: `Seguimiento: SergioIzq/Synap-Workspace#12`. Cada escritura en GitHub se confirma antes, y las etiquetas `idea`, `propuesta` y `en-curso` deben existir en el repo (los commands no las crean). La configuración está en el bloque `seguimiento` de `workspace.yaml`.
+El change recuerda su issue con la primera línea de su `proposal.md`: `Seguimiento: SergioIzq/Synap-Workspace#12`. Las escrituras en GitHub se hacen sin preguntar, y las etiquetas `idea`, `propuesta` y `en-curso` deben existir en el repo (los commands no las crean). La configuración está en el bloque `seguimiento` de `workspace.yaml`.
 
 ## Grafo de código (graphify)
 

@@ -20,13 +20,13 @@ Ejecuta la «Reconciliación» de AGENTS.md antes de crear ramas: `feature/<chan
 
 1. Resuelve el change (si falta y hay varias opciones, `openspec list --json` y AskUserQuestion). Indica `Using change: <name>` y cómo reemplazarlo.
 2. Lee `workspace.yaml` y `tasks.md`. Los repos afectados son los `<id>` de las cabeceras `## N. <nombre> (<id>)`. Si no hay cabeceras por repo o un id no existe en `workspace.yaml`, pregunta.
-3. Para cada repo afectado, ejecuta `git -C "<ruta>" branch --show-current` y muestra una tabla `repo → rama actual`. Pregunta mediante AskUserQuestion si desea crear `feature/<change>` en cada uno desde su rama actual o seguir en la actual.
-4. Si crea ramas, revisa `git -C "<ruta>" status --porcelain` en cada repo; si hay cambios, informa y no crees la rama en ese repo hasta que el usuario decida (nunca stash automático). Crea con `git -C "<ruta>" checkout -b feature/<change>`. Si ya existe, pregunta si cambiar a ella o seguir.
-5. Si `seguimiento.tipo` es `github` y el `proposal.md` empieza con `Seguimiento: <repo>#<n>`, pregunta mediante AskUserQuestion si marcar el issue en curso: `gh issue edit <n> --repo <repo> --add-label <etiquetas.en_curso> --remove-label <etiquetas.propuesta> --add-assignee @me`. Si una etiqueta no existe, avisa y no la crees. Con `seguimiento.project`, en la misma confirmación ponlo en `project.estados.en_curso` según «Project» de AGENTS.md.
+3. Para cada repo afectado, ejecuta `git -C "<ruta>" branch --show-current` y muestra una tabla `repo → rama actual`. Sin preguntar, crea `feature/<change>` en cada uno desde `ramas.integracion`, o cambia a ella si ya existe (gitflow automático de AGENTS.md).
+4. Antes, revisa `git -C "<ruta>" status --porcelain` en cada repo. Si hay cambios ajenos al change, no toques ese repo y pregunta qué hacer (nunca stash automático). Crea con `git -C "<ruta>" checkout -b feature/<change>`.
+5. Si `seguimiento.tipo` es `github` y el `proposal.md` empieza con `Seguimiento: <repo>#<n>`, márcalo en curso sin preguntar: `gh issue edit <n> --repo <repo> --add-label <etiquetas.en_curso> --remove-label <etiquetas.propuesta> --add-assignee @me`. Si una etiqueta no existe, avisa y no la crees. Con `seguimiento.project`, ponlo también en `project.estados.en_curso` según «Project» de AGENTS.md.
 
-## Paso 2 — build previo opcional
+## Paso 2 — build previo
 
-Pregunta mediante AskUserQuestion si desea compilar los repos afectados antes de implementar. Si acepta, para cada repo afectado ejecuta en orden sus comandos `build` desde la raíz del repo (`<ruta>`). Si un repo no tiene `build`, indícalo y sáltalo.
+Sin preguntar, para cada repo afectado ejecuta en orden sus comandos `build` desde la raíz del repo (`<ruta>`). Si un repo no tiene `build`, indícalo y sáltalo.
 
 Si una build falla, muestra el error y pregunta si continuar, corregir o parar.
 
@@ -42,8 +42,7 @@ Invoca `opsx:apply` mediante la **Skill tool**, pasando el nombre del change. Si
 Al acabar o pausar el bucle, para cada repo afectado que tenga `revision_docs` en `workspace.yaml`, ejecuta `git -C "<ruta>" status --short` y selecciona los ficheros tocados a los que aplica esa regla.
 
 - Si no hay ninguno, omite la revisión.
-- Si hay, muestra la regla y pregunta mediante AskUserQuestion si desea revisarla ahora o dejarla para `/comando:pull-request`.
-- Si acepta, corrige solo la documentación que no cumpla la regla o no describa el comportamiento real.
+- Si hay, revísala ahora sin preguntar: corrige solo la documentación que no cumpla la regla o no describa el comportamiento real.
 
 ## Reglas
 
