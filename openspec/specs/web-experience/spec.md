@@ -11,11 +11,11 @@ La web SHALL ofrecer la navegación completa (Notas, Calendario, Ámbitos, Asist
 
 #### Scenario: Mobile navigation
 - **WHEN** un usuario autenticado usa la app en una pantalla de menos de 768px
-- **THEN** las secciones principales, incluida «Ámbitos», son accesibles desde una barra de navegación inferior que permanece visible y respeta las zonas seguras del dispositivo, y ninguna página requiere desplazamiento horizontal
+- **THEN** las secciones principales, incluidas «Calendario» y «Ámbitos», son accesibles desde una barra de navegación inferior que permanece visible y respeta las zonas seguras del dispositivo, y ninguna página requiere desplazamiento horizontal
 
 #### Scenario: Desktop navigation
 - **WHEN** un usuario autenticado usa la app en una pantalla de 768px o más
-- **THEN** las secciones principales, incluida «Ámbitos», son accesibles desde un panel de navegación lateral con una entrada por sección; el árbol de ámbitos se muestra dentro de la sección «Ámbitos», no en ese panel
+- **THEN** las secciones principales, incluidas «Calendario» y «Ámbitos», son accesibles desde un panel de navegación lateral con una entrada por sección; el árbol de ámbitos se muestra dentro de la sección «Ámbitos», no en ese panel
 
 ### Requirement: Theme preference
 The web app SHALL let the user choose between light, dark, and system theme, remember the choice on that device, and apply it on load without first showing the other theme.
