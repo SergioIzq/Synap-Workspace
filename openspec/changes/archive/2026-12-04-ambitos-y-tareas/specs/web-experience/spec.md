@@ -9,7 +9,7 @@ La web SHALL ofrecer la navegación completa (Notas, Calendario, Ámbitos, Asist
 
 #### Scenario: Desktop navigation
 - **WHEN** un usuario autenticado usa la app en una pantalla de 768px o más
-- **THEN** las secciones principales son accesibles desde un panel de navegación lateral que incluye el árbol de ámbitos
+- **THEN** las secciones principales, incluida «Ámbitos», son accesibles desde un panel de navegación lateral con una entrada por sección; el árbol de ámbitos se muestra dentro de la sección «Ámbitos», no en ese panel
 
 ### Requirement: Destructive actions require confirmation
 La web SHALL pedir confirmación explícita antes de borrar una nota, una tarea, un elemento o un ítem de checklist con texto, de borrar la API key de Groq o de regenerar el token de acceso personal.

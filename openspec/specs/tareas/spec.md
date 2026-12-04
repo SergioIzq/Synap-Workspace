@@ -1,8 +1,10 @@
+# tareas Specification
+
 ## Purpose
 
 Convierte lo que el usuario tiene que hacer en tareas concretas dentro de sus ámbitos, con estado, fecha límite, prioridad y una checklist de pasos cuyo progreso se ve de un vistazo, distintas de las notas, que siguen siendo material de consulta.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Una tarea pertenece a un elemento
 El sistema SHALL permitir crear una tarea en cualquier elemento no archivado del usuario. Una tarea SHALL tener un título no vacío de 200 caracteres como máximo; una descripción opcional de 10.000 caracteres como máximo; un estado entre «por hacer», «en curso» y «hecha», que por defecto es «por hacer»; una fecha límite opcional, que es un día del calendario sin hora; y una prioridad entre «baja», «media» y «alta», que por defecto es «media». El sistema SHALL rechazar una tarea con título vacío o demasiado largo, descripción demasiado larga, o estado o prioridad fuera de esos valores, con un mensaje en español, sin guardar nada. Una fecha límite pasada SHALL aceptarse.
@@ -69,11 +71,15 @@ Toda tarea y todo ítem de checklist SHALL ser leído, cambiado o borrado solo p
 - **THEN** el sistema lo rechaza como elemento inexistente
 
 ### Requirement: [FRONT] Tareas en la página de elemento en lista o tablero
-La página de un elemento SHALL mostrar sus tareas directas en una de dos vistas, que el usuario alterna y que la web recuerda en ese dispositivo: una lista agrupada por estado con las hechas al final y plegadas, ordenada dentro de cada estado por fecha límite (sin fecha al final) y luego por prioridad; o un tablero con una columna por estado. Cada tarea SHALL mostrar su título, su prioridad, su fecha límite resaltada si ya pasó y no está hecha, y el progreso de su checklist si tiene. En el tablero, arrastrar una tarea a otra columna SHALL cambiar su estado. La página SHALL ofrecer además ver las tareas del elemento y de todos sus descendientes no archivados, indicando en cada una a qué elemento pertenece.
+La página de un elemento SHALL mostrar sus tareas directas en una de dos vistas, que el usuario alterna y que la web recuerda en ese dispositivo: una lista agrupada por estado con las hechas al final y plegadas, ordenada dentro de cada estado por fecha límite (sin fecha al final) y luego por prioridad; o un tablero con una columna por estado. Cada tarea SHALL mostrar su título, su prioridad, su fecha límite resaltada si ya pasó y no está hecha, y el progreso de su checklist si tiene. En la lista, el progreso de una tarea con checklist SHALL desplegar sus ítems debajo de la fila, donde el usuario los marca y desmarca sin salir de la página; cada marca SHALL guardarse al momento y actualizar el progreso, y añadir, editar, borrar o reordenar ítems sigue en el detalle de la tarea. En el tablero, arrastrar una tarea a otra columna SHALL cambiar su estado. La página SHALL ofrecer además ver las tareas del elemento y de todos sus descendientes no archivados, indicando en cada una a qué elemento pertenece.
 
 #### Scenario: Tablero
 - **WHEN** un usuario abre «Web» en vista tablero y arrastra una tarea de «por hacer» a «en curso»
 - **THEN** la tarea queda en la columna «en curso» y su estado se guarda
+
+#### Scenario: Marcar la checklist desde la lista
+- **WHEN** un usuario despliega en la lista la checklist de una tarea con progreso 0/3 y marca un ítem
+- **THEN** el ítem queda marcado, se guarda y el progreso de la fila pasa a 1/3 sin salir de la página
 
 #### Scenario: Vista recordada
 - **WHEN** un usuario elige la vista tablero y recarga la página

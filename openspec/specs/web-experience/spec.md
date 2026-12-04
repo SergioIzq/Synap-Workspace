@@ -7,15 +7,15 @@ Defines the cross-cutting behavior of the Synap web app that users rely on regar
 ## Requirements
 
 ### Requirement: Navigation adapts to screen size
-La web SHALL ofrecer la navegación completa (Notas, Calendario, Asistente, Ajustes, cerrar sesión) tanto en escritorio como en móvil, sin desplazamiento horizontal a partir de 360px de ancho.
+La web SHALL ofrecer la navegación completa (Notas, Calendario, Ámbitos, Asistente, Ajustes, cerrar sesión) tanto en escritorio como en móvil, sin desplazamiento horizontal a partir de 360px de ancho.
 
 #### Scenario: Mobile navigation
 - **WHEN** un usuario autenticado usa la app en una pantalla de menos de 768px
-- **THEN** las secciones principales, incluida «Calendario», son accesibles desde una barra de navegación inferior que permanece visible y respeta las zonas seguras del dispositivo, y ninguna página requiere desplazamiento horizontal
+- **THEN** las secciones principales, incluidas «Calendario» y «Ámbitos», son accesibles desde una barra de navegación inferior que permanece visible y respeta las zonas seguras del dispositivo, y ninguna página requiere desplazamiento horizontal
 
 #### Scenario: Desktop navigation
 - **WHEN** un usuario autenticado usa la app en una pantalla de 768px o más
-- **THEN** las secciones principales, incluida «Calendario», son accesibles desde un panel de navegación lateral
+- **THEN** las secciones principales, incluidas «Calendario» y «Ámbitos», son accesibles desde un panel de navegación lateral con una entrada por sección; el árbol de ámbitos se muestra dentro de la sección «Ámbitos», no en ese panel
 
 ### Requirement: Theme preference
 The web app SHALL let the user choose between light, dark, and system theme, remember the choice on that device, and apply it on load without first showing the other theme.
@@ -29,15 +29,19 @@ The web app SHALL let the user choose between light, dark, and system theme, rem
 - **THEN** the app follows the operating system's appearance
 
 ### Requirement: Destructive actions require confirmation
-The web app SHALL ask for explicit confirmation before deleting a note, deleting the Groq API key, or regenerating the personal access token.
+La web SHALL pedir confirmación explícita antes de borrar una nota, una tarea, un elemento o un ítem de checklist con texto, de borrar la API key de Groq o de regenerar el token de acceso personal.
 
 #### Scenario: Note deletion confirmed
-- **WHEN** a user chooses to delete a note and confirms
-- **THEN** the note is deleted and the user sees a success notification
+- **WHEN** un usuario elige borrar una nota y confirma
+- **THEN** la nota se borra y el usuario ve una notificación de éxito
 
 #### Scenario: Note deletion cancelled
-- **WHEN** a user chooses to delete a note and cancels the confirmation
-- **THEN** the note is not deleted
+- **WHEN** un usuario elige borrar una nota y cancela la confirmación
+- **THEN** la nota no se borra
+
+#### Scenario: Borrado de tarea cancelado
+- **WHEN** un usuario elige borrar una tarea y cancela la confirmación
+- **THEN** la tarea no se borra
 
 ### Requirement: Operation feedback
 The web app SHALL show a brief, non-blocking notification in Spanish after each create, update, delete, or tag operation, and after any unexpected server or network error, including a response that does not come from the API, and SHALL never show the user a raw technical parsing or transport error.

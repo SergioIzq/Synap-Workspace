@@ -7,23 +7,27 @@ Closes the loop between capturing something and being told about it in time: a r
 ## Requirements
 
 ### Requirement: A reminder is an owned text with a due moment
-A reminder SHALL belong to exactly one user and consist of a non-empty text of at most 500 characters, a due moment stored as an instant in UTC, an optional link to one of that user's notes, and an optional recurrence. The system SHALL reject a reminder whose text is empty or too long, or whose due moment is not in the future, with a clear message in Spanish, storing nothing.
+Un recordatorio SHALL pertenecer exactamente a un usuario y constar de un texto no vacío de 500 caracteres como máximo, un momento de vencimiento guardado como instante en UTC, un enlace opcional a una nota o a una tarea de ese usuario —nunca a ambas a la vez— y una recurrencia opcional. El sistema SHALL rechazar un recordatorio cuyo texto esté vacío o sea demasiado largo, cuyo momento no esté en el futuro, o que se ligue a la vez a una nota y a una tarea, con un mensaje claro en español, sin guardar nada.
 
 #### Scenario: Reminder created
-- **WHEN** a user creates a reminder with the text "Renovar el certificado SSL" due at a future moment
-- **THEN** it is stored as pending for that user with that text and that due moment
+- **WHEN** un usuario crea un recordatorio con el texto «Renovar el certificado SSL» para un momento futuro
+- **THEN** queda guardado como pendiente para ese usuario con ese texto y ese momento
 
 #### Scenario: Text too long
-- **WHEN** a user creates a reminder with a text longer than 500 characters
-- **THEN** the system rejects it with a Spanish message stating the maximum length, and nothing is stored
+- **WHEN** un usuario crea un recordatorio con un texto de más de 500 caracteres
+- **THEN** el sistema lo rechaza con un mensaje en español que indica la longitud máxima, y no se guarda nada
 
 #### Scenario: Empty text
-- **WHEN** a user creates a reminder whose text is empty or only whitespace
-- **THEN** the system rejects it and nothing is stored
+- **WHEN** un usuario crea un recordatorio cuyo texto está vacío o solo tiene espacios
+- **THEN** el sistema lo rechaza y no se guarda nada
 
 #### Scenario: Due moment in the past
-- **WHEN** a user creates a reminder due at a moment that has already passed
-- **THEN** the system rejects it with a Spanish message explaining the moment must be in the future, and nothing is stored
+- **WHEN** un usuario crea un recordatorio para un momento que ya ha pasado
+- **THEN** el sistema lo rechaza con un mensaje en español que explica que el momento debe ser futuro, y no se guarda nada
+
+#### Scenario: Nota y tarea a la vez
+- **WHEN** un usuario crea un recordatorio ligado a una nota y a una tarea
+- **THEN** el sistema lo rechaza con un mensaje en español y no se guarda nada
 
 ### Requirement: Recurring reminders repeat on a simple schedule
 A reminder SHALL be either one-off or recurring, where a recurrence is one of: every day, every week on a given weekday, or every month on a given day between 1 and 28. Any other recurrence SHALL be rejected. A recurring reminder SHALL always have exactly one next due moment: once the user confirms an occurrence, the system SHALL compute the following due moment from the recurrence, keeping the same time of day, and the reminder SHALL become pending again for that moment.
@@ -83,23 +87,27 @@ Telegram SHALL be the only delivery channel. A reminder SHALL only be delivered 
 - **THEN** the reminder stays pending, the system records once that it was withheld for lack of a linked chat, and later checks of that same reminder do not repeat the record
 
 ### Requirement: A delivered reminder shows its text, its note and its options
-The delivered message SHALL contain the reminder's text and, when the reminder is linked to a note, a link that opens that note in the web app. The message SHALL offer buttons to confirm the reminder and to postpone it, and, when the reminder is recurring, an additional button to cancel the whole series.
+El mensaje entregado SHALL contener el texto del recordatorio y, cuando está ligado a una nota, un enlace que abre esa nota en la web; cuando está ligado a una tarea, SHALL contener el título de la tarea, la ruta de ancestros de su elemento (p. ej. «Montrel › ACME › Web») y un enlace que abre la tarea en la web. El mensaje SHALL ofrecer botones para confirmar el recordatorio y para posponerlo y, cuando es recurrente, un botón adicional para cancelar toda la serie.
 
 #### Scenario: Reminder linked to a note
-- **WHEN** a reminder linked to a note is delivered
-- **THEN** the message includes the reminder text and a link that opens that note
+- **WHEN** se entrega un recordatorio ligado a una nota
+- **THEN** el mensaje incluye el texto del recordatorio y un enlace que abre esa nota
+
+#### Scenario: Recordatorio ligado a una tarea
+- **WHEN** se entrega un recordatorio ligado a la tarea «Enviar presupuesto» del proyecto «Web» del cliente «ACME» en «Montrel»
+- **THEN** el mensaje incluye el texto, el título de la tarea, la ruta «Montrel › ACME › Web» y un enlace que abre la tarea, con los mismos botones que cualquier recordatorio
 
 #### Scenario: Free-text reminder
-- **WHEN** a reminder with no linked note is delivered
-- **THEN** the message includes the reminder text and no note link
+- **WHEN** se entrega un recordatorio sin nota ni tarea
+- **THEN** el mensaje incluye el texto del recordatorio y ningún enlace
 
 #### Scenario: Options on a one-off reminder
-- **WHEN** a one-off reminder is delivered
-- **THEN** the message offers to confirm it and to postpone it, and offers no option to cancel a series
+- **WHEN** se entrega un recordatorio puntual
+- **THEN** el mensaje ofrece confirmarlo y posponerlo, y no ofrece cancelar una serie
 
 #### Scenario: Options on a recurring reminder
-- **WHEN** a recurring reminder is delivered
-- **THEN** the message offers to confirm this occurrence, to postpone it, and to cancel the whole series
+- **WHEN** se entrega un recordatorio recurrente
+- **THEN** el mensaje ofrece confirmar esta repetición, posponerla y cancelar toda la serie
 
 ### Requirement: Confirming a delivered reminder
 When the user confirms a delivered reminder, a one-off reminder SHALL stop being pending and never be delivered again, and a recurring one SHALL be scheduled for its next due moment. The message SHALL be updated to show it was confirmed, and confirming the same delivery again SHALL change nothing further.
@@ -283,3 +291,39 @@ Un recordatorio creado a partir de un evento del calendario SHALL guardarse como
 #### Scenario: Visible en Recordatorios
 - **WHEN** un usuario abre la sección "Recordatorios" tras crear uno a partir de un evento
 - **THEN** aparece con su texto y su momento como cualquier otro recordatorio pendiente, y puede editarlo o cancelarlo
+
+### Requirement: Recordatorios creados desde una tarea
+La web SHALL permitir crear un recordatorio directamente desde el detalle de una tarea, con la tarea ya ligada y su título como texto propuesto. Una tarea SHALL poder tener varios recordatorios a la vez, y sus recordatorios pendientes SHALL verse desde la tarea. La sección «Recordatorios» SHALL mostrar, para cada recordatorio ligado a una tarea, el título de la tarea con un enlace a ella.
+
+#### Scenario: Recordatorio desde una tarea
+- **WHEN** un usuario crea un recordatorio desde el detalle de una tarea
+- **THEN** el recordatorio queda ligado a esa tarea, aparece en ella y en la sección «Recordatorios» con su título
+
+#### Scenario: Varios recordatorios en una tarea
+- **WHEN** un usuario crea un segundo recordatorio en una tarea que ya tiene uno
+- **THEN** ambos existen como pendientes en la tarea y cada uno se entrega en su momento
+
+### Requirement: Una tarea borrada deja sus recordatorios en pie
+Cuando se borra una tarea con recordatorios, sus recordatorios pendientes SHALL conservarse y seguir entregándose, sin enlace a la tarea.
+
+#### Scenario: Tarea ligada borrada
+- **WHEN** un usuario borra una tarea que tenía un recordatorio pendiente
+- **THEN** el recordatorio sigue pendiente y se entrega con su texto, sin enlace a la tarea
+
+### Requirement: Completar una tarea cancela sus recordatorios pendientes
+Cuando una tarea pasa a «hecha», el sistema SHALL cancelar todos sus recordatorios pendientes, puntuales y recurrentes, de modo que no se entregue ninguno más. Reabrir la tarea SHALL NOT restaurarlos. Archivar el elemento de una tarea SHALL NOT cancelar sus recordatorios.
+
+#### Scenario: Tarea completada con recordatorio
+- **WHEN** un usuario marca como hecha una tarea con un recordatorio semanal pendiente
+- **THEN** el recordatorio deja de estar pendiente y no se entrega nunca más
+
+#### Scenario: Tarea reabierta
+- **WHEN** un usuario vuelve a poner «por hacer» una tarea hecha cuyos recordatorios se cancelaron
+- **THEN** la tarea no tiene recordatorios pendientes hasta que cree uno nuevo
+
+### Requirement: Recordatorios ligados a tareas ajenas
+Una tarea de otro usuario SHALL tratarse como inexistente al crear o editar un recordatorio.
+
+#### Scenario: Tarea ajena ligada
+- **WHEN** se crea un recordatorio con el identificador de una tarea de otro usuario
+- **THEN** el sistema lo rechaza como tarea inexistente y no se guarda nada
