@@ -21,6 +21,7 @@ Propón un nuevo change de OpenSpec para el cliente de `workspace.yaml` y genera
    - **`azure-boards`:** pregunta mediante AskUserQuestion el work item o si no tiene. `<ref>` es `AB#<n>`.
    - **`ninguno` o sin bloque `seguimiento`:** no hay `<ref>`.
    Si hay `<ref>`, la primera línea del `proposal.md` es `Seguimiento: <ref>`: así lo encuentran los demás commands.
+   Con `github` y `seguimiento.tipos`, pon al issue (creado o vinculado) el Issue Type de su tipo de change sin preguntar, según «Tipo de issue» de AGENTS.md, y di qué tipo eligió.
 3. Lee `workspace.yaml`. Si el trabajo cae en `fuera_de_alcance`, para y sugiere el flujo propio de ese repo.
    Si este repo está en una rama de `ramas.protegidas`, crea `feature/<change>` desde ella sin preguntar: la propuesta se revisa por PR. Crea la rama solo con el árbol limpio; si no lo está, pregunta; nunca hagas stash automático.
 4. Usa la **Skill tool** para invocar `opsx:propose`, pasando la entrada. Sigue sus instrucciones hasta que estén listos los artefactos requeridos por `apply.requires`, con estas restricciones:

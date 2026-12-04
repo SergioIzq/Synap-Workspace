@@ -20,6 +20,15 @@ seguimiento:
     idea: idea
     propuesta: propuesta
     en_curso: en-curso
+  # (github, opcional) Issue Type nativo por tipo de change. Deben existir en el owner; los commands no los crean.
+  tipos:
+    feature: Feature
+    fix: Bug
+    refactor: Task
+    docs: Task
+    test: Task
+    chore: Task
+    release: Task
   # (github, opcional) Project v2 donde cada cambio de fase mueve también el issue. estados: opción del campo Status por fase.
   project:
     owner: SergioIzq
