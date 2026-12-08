@@ -26,7 +26,7 @@ git clone https://github.com/SergioIzq/Synap-Backend.git
 git clone https://github.com/SergioIzq/Synap-Frontend.git
 ```
 
-Quedan como tres repos independientes dentro de la misma carpeta `Synap/` (`.gitignore` excluye los dos de código). Si falta alguno, `/montrel:explore` lo clona solo desde la `url` de `workspace.yaml`.
+Quedan como tres repos independientes dentro de la misma carpeta `Synap/` (`.gitignore` excluye los dos de código). Si falta alguno, `/comando:explore` lo clona solo desde la `url` de `workspace.yaml`.
 
 Después, una vez por máquina, genera los comandos `opsx` y las skills de OpenSpec (respeta el `config.yaml` existente):
 
@@ -59,20 +59,20 @@ explore ──► propose ──► (PR de specs) ──► apply ──► pull
 
 | Comando | Qué hace | Commit |
 |---|---|---|
-| `/montrel:explore [tema]` | Clona o valida los repos de `workspace.yaml`, comprueba que están en `main` y al día (solo `--ff-only`), y explora con el grafo. No escribe código. | No |
-| `/montrel:propose <idea \| #issue>` | Crea o vincula el issue, crea el change y genera `proposal`, `design`, `tasks` (agrupado por repo) y las delta specs. Si este repo está en una rama protegida, crea la rama del change para revisar la propuesta por PR. | No |
-| `/montrel:update [change]` | Reconcilia los artefactos cuando el plan cambia. Nunca toca código. | No |
-| `/montrel:apply [change]` | Marca el issue en curso, crea la rama del change en cada repo afectado, ejecuta su `build` e implementa las tareas. | No |
-| `/montrel:pull-request [id] [rama]` | Un repo cada vez: commit con la convención Montrel, push y PR en GitHub con `gh`, sin preguntar. | Sí, automático |
-| `/montrel:sync [change]` | Fusiona las delta specs en `specs/` sin archivar (opcional: `archive` también lo hace). | No |
-| `/montrel:archive [change]` | Archiva cuando las PRs de código están mergeadas y comitea aquí, nunca en `main`; cierra el issue y reconcilia los repos. | Sí, automático |
-| `/montrel:graph` | Regenera el grafo de código unificado de los dos repos. | No |
+| `/comando:explore [tema]` | Clona o valida los repos de `workspace.yaml`, comprueba que están en `main` y al día (solo `--ff-only`), y explora con el grafo. No escribe código. | No |
+| `/comando:propose <idea \| #issue>` | Crea o vincula el issue, crea el change y genera `proposal`, `design`, `tasks` (agrupado por repo) y las delta specs. Si este repo está en una rama protegida, crea la rama del change para revisar la propuesta por PR. | No |
+| `/comando:update [change]` | Reconcilia los artefactos cuando el plan cambia. Nunca toca código. | No |
+| `/comando:apply [change]` | Marca el issue en curso, crea la rama del change en cada repo afectado, ejecuta su `build` e implementa las tareas. | No |
+| `/comando:pull-request [id] [rama]` | Un repo cada vez: commit con la convención comando, push y PR en GitHub con `gh`, sin preguntar. | Sí, automático |
+| `/comando:sync [change]` | Fusiona las delta specs en `specs/` sin archivar (opcional: `archive` también lo hace). | No |
+| `/comando:archive [change]` | Archiva cuando las PRs de código están mergeadas y comitea aquí, nunca en `main`; cierra el issue y reconcilia los repos. | Sí, automático |
+| `/comando:graph` | Regenera el grafo de código unificado de los dos repos. | No |
 
 Reglas que conviene tener presentes:
 
 - Specs y changes solo se editan aquí; el código, solo en `Synap-Backend` y `Synap-Frontend`.
 - `main` está protegida en los tres repos: todo entra por PR, nunca por push directo, y nunca se fuerza un push.
-- Se archiva solo cuando las PRs de código de todos los repos afectados están fusionadas en `develop`: `/montrel:archive` lo comprueba y se detiene si falta alguna.
+- Se archiva solo cuando las PRs de código de todos los repos afectados están fusionadas en `develop`: `/comando:archive` lo comprueba y se detiene si falta alguna.
 - GitHub borra la rama de una PR al fusionarla (*Automatically delete head branches*, activado en los tres repos).
 - El gitflow es automático: ramas, commits, push, PRs, issues y Project sin preguntar (ver «Gitflow automático» en `AGENTS.md`). Las PRs se fusionan solas en cuanto pasan sus checks. El paso a producción (`develop → main`) se hace cuando se pide. Solo se pregunta ante ambigüedad, fallos o trabajo ajeno al change.
 
@@ -83,19 +83,19 @@ Reglas que conviene tener presentes:
 | Momento | En el issue |
 |---|---|
 | Idea | Issue con etiqueta `idea`: es el backlog |
-| `/montrel:propose #12` | Lee el issue como entrada, comenta la ruta del change y pasa a `propuesta` |
-| `/montrel:apply` | Pasa a `en-curso` y se te asigna |
-| `/montrel:pull-request` | Cada PR de código lleva `Closes SergioIzq/Synap-Workspace#12`: queda vinculada al issue (*Development* y «Linked pull requests» del Project) y la primera que se fusiona en `develop` lo cierra |
-| `/montrel:archive` | Con las PRs de código ya fusionadas, abre la de specs (también con `Closes`), comenta en el issue sus PRs, commits y lo pendiente de producción, lo deja cerrado y en «En develop», y reconcilia los repos |
+| `/comando:propose #12` | Lee el issue como entrada, comenta la ruta del change y pasa a `propuesta` |
+| `/comando:apply` | Pasa a `en-curso` y se te asigna |
+| `/comando:pull-request` | Cada PR de código lleva `Closes SergioIzq/Synap-Workspace#12`: queda vinculada al issue (*Development* y «Linked pull requests» del Project) y la primera que se fusiona en `develop` lo cierra |
+| `/comando:archive` | Con las PRs de código ya fusionadas, abre la de specs (también con `Closes`), comenta en el issue sus PRs, commits y lo pendiente de producción, lo deja cerrado y en «En develop», y reconcilia los repos |
 | Reconciliación | Al empezar `propose`, `apply` y `archive`: `develop` al día, ramas fusionadas borradas y los issues cuyo código ya está en `main` pasan a «Hecho» |
 
 El change recuerda su issue con la primera línea de su `proposal.md`: `Seguimiento: SergioIzq/Synap-Workspace#12`. Las escrituras en GitHub se hacen sin preguntar, y las etiquetas `idea`, `propuesta` y `en-curso` deben existir en el repo (los commands no las crean). Cada issue lleva además su Issue Type (Feature, Bug o Task) según el tipo de change, con la correspondencia de `seguimiento.tipos`. La configuración está en el bloque `seguimiento` de `workspace.yaml`.
 
 ## Grafo de código (graphify)
 
-`/montrel:graph` genera en `graphify-out/` (local, ignorado por git) un grafo unificado de los dos repos, para que la IA navegue el código con `graphify query "<pregunta>"` antes de leer ficheros a ciegas. Cada nodo lleva `repo: back` o `repo: front`.
+`/comando:graph` genera en `graphify-out/` (local, ignorado por git) un grafo unificado de los dos repos, para que la IA navegue el código con `graphify query "<pregunta>"` antes de leer ficheros a ciegas. Cada nodo lleva `repo: back` o `repo: front`.
 
-Es opcional. Si falta Python ≥ 3.10 o graphify ≥ 0.9.80, `/montrel:graph` lo detecta y ofrece instalarlo, ver las instrucciones o continuar sin grafo; el resto de commands funciona igual.
+Es opcional. Si falta Python ≥ 3.10 o graphify ≥ 0.9.80, `/comando:graph` lo detecta y ofrece instalarlo, ver las instrucciones o continuar sin grafo; el resto de commands funciona igual.
 
 ```bash
 python -m pip install --user --upgrade "graphifyy>=0.9.80"
