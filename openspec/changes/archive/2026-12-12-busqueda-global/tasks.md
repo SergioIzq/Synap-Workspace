@@ -12,8 +12,8 @@
 
 ## 2. Frontend (front)
 
-- [ ] 2.1 Añadir `TaskService.search`. Verificar con su spec.
-- [ ] 2.2 Crear `CommandPaletteService` y el componente `command-palette` (D3):
+- [x] 2.1 Añadir `TaskService.search`. Verificar con su spec.
+- [x] 2.2 Crear `CommandPaletteService` y el componente `command-palette` (D3):
   - grupos;
   - debounce;
   - descarte de respuestas obsoletas;
@@ -23,4 +23,4 @@
   Verificar con specs del componente: «Respuesta desordenada», selección con flechas y Enter, y recientes.
 - [ ] 2.3 Añadir las acciones de navegación, «Nueva nota» y «Nueva tarea en…» (D4). Verificar a mano que «Nueva nota» abre el compositor.
 - [ ] 2.4 Conectar en `app-shell` el atajo Ctrl/Cmd+K, el botón de la cabecera y la entrada «Buscar» de «Más», y borrar los recientes al cerrar sesión. Verificar a mano en escritorio y en 375 px.
-- [ ] 2.5 Ejecutar `npm run build` y `npm test`, y verificar que pasan.
+- [x] 2.5 Ejecutar `npm run build` y `npm test`, y verificar que pasan.
