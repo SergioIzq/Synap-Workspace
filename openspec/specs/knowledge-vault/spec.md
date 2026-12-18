@@ -46,11 +46,15 @@ The system SHALL allow an authenticated user to create a note as one of: plain t
 - **THEN** the system rejects the request with a Spanish validation message and creates neither the note nor any tag
 
 ### Requirement: Quick capture from an external trigger
-The system SHALL expose a capture endpoint that accepts a note's content (and optionally a type) from an external trigger, such as an iOS Shortcut invoked from the system share sheet, without requiring the user to open the app first.
+The system SHALL expose a capture endpoint that accepts a note's content (and optionally a type) from an external trigger, such as an iOS Shortcut invoked from the system share sheet, without requiring the user to open the app first. A note created through this endpoint SHALL enter the user's inbox (spec `bandeja`).
 
 #### Scenario: Capture via external trigger
 - **WHEN** an authenticated request to the quick-capture endpoint includes text or a URL
 - **THEN** the system creates a note from that content, retrievable the next time the user opens the app
+
+#### Scenario: Quick capture lands in the inbox
+- **WHEN** a user captures a URL through the quick-capture endpoint
+- **THEN** the resulting bookmark appears in that user's inbox until they process it
 
 ### Requirement: Bookmark metadata enrichment
 The system SHALL enrich a bookmark note with metadata extracted from the linked page (title, description, and preview image) without blocking note creation on that enrichment.

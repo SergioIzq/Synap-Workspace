@@ -181,15 +181,23 @@ A user SHALL be able to ask for their briefing on demand and receive it straight
 - **THEN** it contains only their own notes and reminders, whichever way they asked
 
 ### Requirement: El briefing incluye los eventos del día
-Para un usuario con un calendario conectado, el briefing SHALL incluir una sección con los eventos de sus calendarios activos en el día local que se resume, leídos de la copia de Synap, ordenados por hora de inicio, cada uno con su título y su hora local de inicio, o indicando que dura todo el día. Cuando el día tiene eventos de calendarios de Trabajo y de Personal, la sección SHALL agruparlos bajo «Trabajo» y «Personal», en ese orden; si solo hay de uno, SHALL listarlos sin agrupar. Bajo cada evento SHALL enlazar como mucho un número de notas relacionadas que fija el sistema, buscadas por el sentido y las palabras del título del evento entre las notas del propio usuario, y SHALL omitir el enlace cuando ninguna nota es lo bastante relevante. La sección SHALL ser la primera del briefing, SHALL omitirse cuando el día no tiene eventos, y SHALL indicar el total cuando muestra solo algunos. Los eventos SHALL contar como contenido: un día con eventos y nada más no es un día vacío. Esto SHALL aplicarse igual al briefing automático y al pedido bajo demanda.
+Para un usuario con un calendario conectado, el briefing SHALL incluir una sección con los eventos de sus calendarios activos en el día local que se resume. Los eventos SHALL leerse de la copia de Synap y ordenarse por hora de inicio, cada uno con su título y su hora local de inicio, o indicando que dura todo el día.
+
+Cuando los eventos del día vienen de calendarios ligados a más de un ámbito, o de calendarios con y sin ámbito, la sección SHALL agruparlos bajo el nombre de cada ámbito, en el orden del árbol de ámbitos del usuario, y después bajo «Otros» los de calendarios sin ámbito o ligados a un ámbito archivado. Si todos pertenecen a un mismo grupo, SHALL listarlos sin agrupar.
+
+Bajo cada evento SHALL enlazar como mucho un número de notas relacionadas que fija el sistema, buscadas por el sentido y las palabras del título del evento entre las notas del propio usuario, y SHALL omitir el enlace cuando ninguna nota es lo bastante relevante. La sección SHALL ser la primera del briefing, SHALL omitirse cuando el día no tiene eventos, y SHALL indicar el total cuando muestra solo algunos. Los eventos SHALL contar como contenido: un día con eventos y nada más no es un día vacío. Esto SHALL aplicarse igual al briefing automático y al pedido bajo demanda.
 
 #### Scenario: Eventos del día
 - **WHEN** un usuario con calendario conectado tiene tres reuniones hoy
 - **THEN** el briefing empieza con una sección que las lista por hora de inicio con su título y su hora local
 
 #### Scenario: Eventos de trabajo y personales
-- **WHEN** un usuario tiene hoy dos reuniones en un calendario de Trabajo y una cena en uno Personal
-- **THEN** la sección muestra las reuniones bajo «Trabajo» y la cena bajo «Personal»
+- **WHEN** un usuario tiene hoy dos reuniones en un calendario ligado a «Trabajo» y una cena en un calendario sin ámbito
+- **THEN** la sección muestra las reuniones bajo «Trabajo» y la cena bajo «Otros»
+
+#### Scenario: Un solo ámbito
+- **WHEN** todos los eventos de hoy de un usuario vienen de calendarios ligados a «Universidad»
+- **THEN** la sección los lista sin agrupar
 
 #### Scenario: Calendario desactivado fuera del briefing
 - **WHEN** un usuario tiene eventos hoy en un calendario que ha desactivado

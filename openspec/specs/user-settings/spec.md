@@ -90,7 +90,7 @@ The web app SHALL provide a Settings page reachable from the main navigation, co
 - **THEN** the page shows only whether a token exists and since when, never its value
 
 ### Requirement: Sección "Calendario" con conexión CalDAV
-La página de Configuración SHALL incluir una sección "Calendario" que muestre si hay un calendario conectado y, si lo hay, la cuenta conectada, desde cuándo, la última sincronización y si necesita reconectarse. Sin calendario conectado SHALL ofrecer conectar un calendario CalDAV con un formulario de URL, usuario y contraseña que explique que conviene una contraseña de aplicación. No SHALL ofrecer conectar Google Calendar. Con un calendario conectado SHALL listar sus calendarios con su color y su nombre, y permitir en cada uno elegir «Personal» o «Trabajo» y activarlo o desactivarlo; también SHALL ofrecer reconectar y desconectar la cuenta, y la desconexión SHALL pedir confirmación. El estado que muestra la sección SHALL ser el que devuelve la API, y todos los mensajes SHALL estar en español.
+La página de Configuración SHALL incluir una sección "Calendario" que muestre si hay un calendario conectado y, si lo hay, la cuenta conectada, desde cuándo, la última sincronización y si necesita reconectarse. Sin calendario conectado SHALL ofrecer conectar un calendario CalDAV con un formulario de URL, usuario y contraseña que explique que conviene una contraseña de aplicación. No SHALL ofrecer conectar Google Calendar. Con un calendario conectado SHALL listar sus calendarios con su color y su nombre, y permitir en cada uno elegir un ámbito entre sus ámbitos no archivados o «Sin ámbito», y activarlo o desactivarlo; también SHALL ofrecer reconectar y desconectar la cuenta, y la desconexión SHALL pedir confirmación. Cuando el usuario no tiene ningún ámbito, el selector SHALL explicarlo y enlazar a la sección «Ámbitos». El estado que muestra la sección SHALL ser el que devuelve la API, y todos los mensajes SHALL estar en español.
 
 #### Scenario: Sin calendario
 - **WHEN** un usuario sin calendario conectado abre Configuración
@@ -101,8 +101,12 @@ La página de Configuración SHALL incluir una sección "Calendario" que muestre
 - **THEN** la sección muestra la cuenta conectada, desde cuándo, la última sincronización y la lista de sus calendarios, con opciones para reconectar y desconectar
 
 #### Scenario: Clasificar un calendario
-- **WHEN** un usuario elige «Trabajo» para el calendario «Montrel»
-- **THEN** el cambio se guarda y la vista y el briefing lo tratan como de Trabajo
+- **WHEN** un usuario elige el ámbito «Montrel» para el calendario «Montrel»
+- **THEN** el cambio se guarda, y la vista, «Hoy» y el briefing tratan sus eventos como de «Montrel»
+
+#### Scenario: Sin ámbitos
+- **WHEN** un usuario sin ningún ámbito abre el selector de un calendario
+- **THEN** ve que aún no tiene ámbitos y un enlace a la sección «Ámbitos»
 
 #### Scenario: Desactivar un calendario
 - **WHEN** un usuario desactiva un calendario de la lista
