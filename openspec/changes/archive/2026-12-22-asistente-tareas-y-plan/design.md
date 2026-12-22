@@ -28,10 +28,10 @@ Una tarea siempre pertenece a un elemento, así que sin decir cuál también pre
 *Alternativa:* que el modelo pase identificadores. Obliga a otra petición para listarlos y puede inventarlos.
 
 ### D3. La fecha límite es un día, con las palabras del usuario
-`due` se resuelve con `CalendarRangeWording` y solo vale si da un único día. «Esta semana» o algo que no se entiende devuelve un error que pide el día, sin crear la tarea. Una hora en la petición no se pierde en silencio: las tareas no tienen hora, y el asistente lo dice y ofrece un recordatorio.
+`due` se resuelve con `ReminderWording.ResolveDay`, el mismo que usan los recordatorios, y solo vale si da un único día. «Esta semana» o algo que no se entiende devuelve un error que pide el día, sin crear la tarea. Una hora en la petición no se pierde en silencio: las tareas no tienen hora, y el asistente lo dice y ofrece un recordatorio.
 
 ### D4. El plan usa el horario por defecto y se acepta en la web
-El horario del usuario se guarda en su dispositivo, así que el back no lo conoce. `propose_plan` usa el de la página, de 9:00 a 19:00 con pausa de 14:00 a 15:00, salvo que el usuario diga otro. La respuesta dice el horario usado, las tareas con sus horas y las que no caben, y que no se ha reservado nada. El enlace abre «Planificar» en ese día y ámbito, donde se recalcula con el horario del dispositivo.
+El horario del usuario se guarda en su dispositivo, así que el back no lo conoce. `propose_plan` usa el de la página, de 9:00 a 19:00 con pausa de 14:00 a 15:00, salvo que el usuario diga otro. La respuesta dice el horario usado, las tareas con sus horas y las que no caben, y que no se ha reservado nada. El enlace abre «Planificar» en ese día y ámbito, donde se recalcula con el horario del dispositivo. La dirección lleva `dia` y `ambito`; si el plan es de todos los ámbitos, `ambito=todos`, porque sin él la página usaría el filtro de «Hoy» y mostraría otro plan.
 
 *Alternativa:* guardar el horario en el servidor. Útil más adelante, pero cambia una función recién publicada. *Alternativa:* reservar desde el asistente. Escribiría en el calendario varios eventos sin una revisión clara.
 
