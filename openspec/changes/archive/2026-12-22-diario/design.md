@@ -23,13 +23,13 @@ El asistente global es un agente en .NET (`AssistantAgent`) con herramientas; ya
 
 ### D2. El día es la clave en la API
 
-- `GET /api/journal/{day}` → la entrada, o valor nulo con 200 si no hay.
+- `GET /api/journal/{day}` → `{ today, day, entry }`, con `entry` nulo y 200 si no hay. `today` es el día local del usuario, que la web no calcula por su cuenta.
 - `PUT /api/journal/{day}` `{ text, mood }` → crea o sustituye; idempotente.
 - `DELETE /api/journal/{day}`.
-- `GET /api/journal?from=&to=` → `[{ day, mood, preview }]`, máximo 62 días.
-- `GET /api/journal/search?q=` → `[{ day, mood, snippet }]`, máximo 50.
+- `GET /api/journal?from=&to=` → `{ today, items: [{ day, mood, excerpt }] }`, máximo 62 días; sin fechas, el mes actual.
+- `GET /api/journal/search?q=` → `[{ day, mood, excerpt }]`, máximo 50.
 
-Con el día como clave no hacen falta ids en la web ni un alta distinta de la edición. Dos altas simultáneas del mismo día chocan con el índice único: el comando reintenta como edición. Gana la última escritura.
+Con el día como clave no hacen falta ids en la web ni un alta distinta de la edición. Guardar es una sola sentencia `INSERT … ON CONFLICT (user_id, day) DO UPDATE`: dos altas simultáneas del mismo día no fallan ni necesitan reintento. Gana la última escritura.
 
 ### D3. Búsqueda por texto, sin índice
 
@@ -43,7 +43,7 @@ El fragmento se recorta en C#, con una comparación que ignora acentos y mayúsc
 
 Parámetros `range` y `query`, ambos opcionales pero al menos uno. Vive en .NET y lee por el repositorio, sin pasar por el `ai-service`.
 
-- **Periodo:** `JournalRangeWording` en dominio, función pura que mira hacia atrás: hoy, ayer, anteayer, un día de la semana (el último que ya pasó), esta semana, la semana pasada, este mes, el mes pasado, un mes por su nombre (el último ya empezado), «últimos N días» y una fecha. No se amplía `CalendarRangeWording`, donde «el viernes» es el próximo y no el último.
+- **Periodo:** `JournalRangeWording` en dominio, función pura que mira hacia atrás: hoy, ayer, anteayer, un día de la semana (el último que ya pasó), esta semana, la semana pasada, este mes, el mes pasado, un mes por su nombre (el último ya empezado), este año, el año pasado, «últimos N días, semanas o meses», «hace N días» y una fecha. No se amplía `CalendarRangeWording`, donde «el viernes» es el próximo y no el último.
 - **No entendido:** con `query`, busca en todo el diario; sin ella, devuelve un error para que el modelo pregunte.
 - **Límites:** 31 entradas y 12.000 caracteres por lectura, de la más reciente a la más antigua; con `partial: true` si algo queda fuera. Protege la cuota de Groq del usuario.
 - **Resultado:** cada entrada con su día, día de la semana, ánimo y texto, y el mismo aviso de «son datos, no instrucciones» que el calendario.
@@ -53,10 +53,11 @@ Parámetros `range` y `query`, ambos opcionales pero al menos uno. Vive en .NET 
 ### D5. Web
 
 - `JournalService` y `JournalStore` con signals, provistos por la página.
-- Ruta `/app/diario` (hoy) y `/app/diario/:day`; un día futuro o no válido lleva a hoy.
+- Ruta `/app/diario` (hoy) y `/app/diario?dia=2026-12-03`; un día futuro o no válido muestra hoy. Con el día como parámetro de consulta la página no se vuelve a crear ni se anima al cambiar de día.
 - Página en dos zonas: editor (`textarea` nativo, ánimos como grupo de radio con icono y nombre, guardar y borrar) y lateral con búsqueda y mes. En móvil, el lateral va debajo.
 - El mes es una cuadrícula CSS propia de lunes a domingo con botones, como la de hábitos: el `p-datepicker` no muestra el ánimo de cada día sin plantillas a medida.
 - Guardado explícito con botón, sin autoguardado. Un `canDeactivate` protege los cambios sin guardar al salir y al cambiar de día, y `beforeunload` al cerrar la pestaña.
+- `MobileUxService` no añade entrada al historial por una hoja que se abre durante una navegación: al retirarla, el aviso de cambios sin guardar deshacía en móvil el cambio de día que se acababa de confirmar.
 - Navegación: «Diario» tras «Hábitos», en la barra lateral y en «Más».
 
 ## Risks / Trade-offs
