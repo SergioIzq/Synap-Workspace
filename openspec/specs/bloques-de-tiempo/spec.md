@@ -118,10 +118,10 @@ El sistema SHALL devolver a su propietario los bloques de una tarea que están e
 - **THEN** la consulta devuelve los 2 próximos y los 5 pasados más recientes
 
 ### Requirement: [FRONT] Tiempo reservado en el detalle de la tarea
-El detalle de una tarea SHALL mostrar una sección «Tiempo reservado» con sus bloques, los pasados atenuados, y permitir reservar, mover y quitar. «Reservar tiempo» SHALL abrir un diálogo con el calendario, el día, la hora de inicio y la duración, y SHALL proponer una hora de duración, la siguiente media hora en punto y un calendario: uno ligado al ámbito de la tarea si lo hay; si no, el último usado en ese dispositivo; si no, el primero. SHALL avisar, sin impedir reservar, cuando el rato elegido coincide con otro evento que no es de todo el día. Quitar SHALL pedir confirmación diciendo que se borra del calendario. Si algo falla, el diálogo SHALL seguir abierto con lo elegido y el error. En una tarea hecha SHALL verse los bloques sin la acción de reservar. Sin calendario conectado, la sección SHALL decirlo y enlazar a Configuración. Al borrar una tarea con bloques próximos, la confirmación SHALL avisar de que sus eventos seguirán en el calendario.
+El detalle de una tarea SHALL mostrar una sección «Tiempo reservado» con sus bloques, los pasados atenuados, y permitir reservar, mover y quitar. «Reservar tiempo» SHALL abrir un diálogo con el calendario, el día, la hora de inicio y la duración, y SHALL proponer la duración estimada de la tarea, o una hora si no tiene, la siguiente media hora en punto y un calendario: uno ligado al ámbito de la tarea si lo hay; si no, el último usado en ese dispositivo; si no, el primero. SHALL avisar, sin impedir reservar, cuando el rato elegido coincide con otro evento que no es de todo el día. Quitar SHALL pedir confirmación diciendo que se borra del calendario. Si algo falla, el diálogo SHALL seguir abierto con lo elegido y el error. En una tarea hecha SHALL verse los bloques sin la acción de reservar. Sin calendario conectado, la sección SHALL decirlo y enlazar a Configuración. Al borrar una tarea con bloques próximos, la confirmación SHALL avisar de que sus eventos seguirán en el calendario.
 
 #### Scenario: Reservar desde la tarea
-- **WHEN** un usuario abre «Reservar tiempo» en una tarea de «Montrel», que tiene ligado el calendario «Trabajo», y pulsa «Reservar» sin cambiar nada
+- **WHEN** un usuario abre «Reservar tiempo» en una tarea de «Montrel» sin duración estimada, que tiene ligado el calendario «Trabajo», y pulsa «Reservar» sin cambiar nada
 - **THEN** se crea un bloque de una hora en «Trabajo» y aparece en la sección sin recargar la página
 
 #### Scenario: Coincide con otro evento
@@ -135,6 +135,10 @@ El detalle de una tarea SHALL mostrar una sección «Tiempo reservado» con sus 
 #### Scenario: Sin calendario
 - **WHEN** un usuario sin calendario conectado abre una tarea
 - **THEN** la sección explica que necesita conectar un calendario y enlaza a Configuración
+
+#### Scenario: Duración estimada propuesta
+- **WHEN** un usuario abre «Reservar tiempo» en una tarea con una duración estimada de 45 minutos
+- **THEN** el diálogo propone 45 minutos y permite cambiarlos sin modificar la tarea
 
 ### Requirement: [FRONT] Bloques en la vista Calendario
 La vista «Calendario» SHALL distinguir los bloques del resto de eventos sin depender solo del color, y SHALL mostrar tachados los de tareas hechas. Al pulsar un bloque, el panel del evento SHALL ofrecer además abrir la tarea, moverlo y quitarlo, con el mismo diálogo y la misma confirmación que en el detalle de la tarea; el resto de eventos SHALL seguir siendo de solo lectura. Tras mover o quitar, la vista SHALL actualizarse sin recargar la página.

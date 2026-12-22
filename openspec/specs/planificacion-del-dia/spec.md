@@ -1,0 +1,150 @@
+# planificacion-del-dia Specification
+
+## Purpose
+
+Propone al usuario cuándo hacer hoy o mañana lo que tiene pendiente, encajando sus tareas en los huecos libres de su calendario con reglas fijas, y reserva ese tiempo solo cuando él lo acepta.
+
+## Requirements
+
+### Requirement: Proponer el plan de un día
+El sistema SHALL ofrecer a cada usuario una propuesta de plan para hoy o para mañana, en su zona horaria, a partir de un horario con inicio y fin, una pausa opcional y un ámbito opcional. La propuesta SHALL contener las tareas colocadas, cada una con su inicio, su fin y si su duración es estimada o supuesta; los eventos del día; las candidatas que no caben; y cuántas quedan fuera por tener ya tiempo reservado ese día. Con los mismos datos y a la misma hora SHALL dar siempre el mismo resultado. Calcularla no SHALL cambiar ninguna tarea, escribir en el calendario, usar un modelo de IA ni necesitar una clave de Groq. SHALL rechazarse con un mensaje en español otro día, un horario cuyo fin no sea posterior a su inicio y una pausa que no quede dentro del horario. Un ámbito inexistente, ajeno, archivado o que no es raíz SHALL rechazarse como inexistente.
+
+#### Scenario: Plan de mañana
+- **WHEN** un usuario pide el plan de mañana de 9:00 a 14:00, tiene una reunión de 10:00 a 11:00 y dos tareas candidatas de una hora
+- **THEN** la propuesta coloca la primera de 9:00 a 10:00 y la segunda de 11:00 a 12:00
+
+#### Scenario: Sin clave de Groq
+- **WHEN** un usuario sin clave de Groq pide el plan de hoy
+- **THEN** recibe la propuesta igual que cualquier otro
+
+#### Scenario: Nada se guarda
+- **WHEN** un usuario pide un plan y no lo acepta
+- **THEN** su calendario y sus tareas siguen como estaban
+
+#### Scenario: Día no admitido
+- **WHEN** se pide el plan de ayer o de dentro de tres días
+- **THEN** el sistema lo rechaza con un mensaje en español
+
+#### Scenario: Ámbito ajeno
+- **WHEN** un usuario pide el plan con un ámbito de otro usuario
+- **THEN** el sistema responde como si el ámbito no existiera
+
+### Requirement: Qué tareas entran en el plan
+SHALL ser candidatas las tareas no hechas del usuario, de elementos sin archivar ni ancestros archivados, que cumplan alguna de estas condiciones respecto al día planificado: su fecha límite es ese día o anterior, están «en curso», o vencen en los 7 días siguientes. Con un ámbito, SHALL contar solo las de ese ámbito. Una tarea con un bloque sin terminar en ese día no SHALL ser candidata.
+
+Las candidatas SHALL ordenarse así:
+1. Las que vencen ese día o antes, después las demás «en curso» y por último el resto.
+2. Dentro de cada grupo, por prioridad de alta a baja.
+3. A igual prioridad, por fecha límite, de la más antigua a la más lejana y sin fecha al final.
+4. A igual fecha, la creada antes.
+
+#### Scenario: Urgencia antes que prioridad
+- **WHEN** una tarea de prioridad media vence hoy y otra de prioridad alta vence en 5 días
+- **THEN** el plan de hoy coloca primero la que vence hoy
+
+#### Scenario: Tarea lejana o sin fecha
+- **WHEN** una tarea «por hacer» no tiene fecha límite o vence dentro de 20 días
+- **THEN** no entra en el plan
+
+#### Scenario: Ya tiene tiempo reservado
+- **WHEN** una tarea que vence hoy tiene un bloque para esta tarde
+- **THEN** no se vuelve a colocar y cuenta entre las que ya tienen tiempo reservado
+
+#### Scenario: Bloque ya pasado
+- **WHEN** una tarea sin hacer que vence hoy tuvo un bloque que terminó hace una hora
+- **THEN** vuelve a ser candidata para el plan de hoy
+
+### Requirement: Cómo se colocan las tareas
+Siguiendo el orden de las candidatas, cada tarea SHALL ocupar un solo rato seguido con su duración estimada, o una hora si no tiene, en el primer hueco libre donde quepa entera. Los huecos SHALL ser el horario pedido menos la pausa, los eventos con hora y las tareas ya colocadas. SHALL contar como ocupados los eventos de todos los calendarios activos, también con un ámbito elegido; los de todo el día no SHALL ocupar tiempo. Cada tarea SHALL empezar en un cuarto de hora en punto y, en el plan de hoy, nunca antes de la hora actual. Una tarea que no cabe SHALL devolverse como tal, sin partirla ni acortarla, y no SHALL impedir que se coloquen las siguientes.
+
+#### Scenario: Primer hueco suficiente
+- **WHEN** hay un hueco de 9:00 a 9:30 y otro de 11:00 a 13:00, y la primera candidata dura una hora
+- **THEN** se coloca de 11:00 a 12:00
+
+#### Scenario: Una tarea corta aprovecha el hueco anterior
+- **WHEN** tras esa tarea la siguiente candidata dura 30 minutos
+- **THEN** se coloca de 9:00 a 9:30
+
+#### Scenario: Plan empezado el día
+- **WHEN** un usuario pide a las 10:07 el plan de hoy con un horario de 9:00 a 18:00
+- **THEN** ninguna tarea empieza antes de las 10:15
+
+#### Scenario: Pausa
+- **WHEN** el horario es de 13:00 a 17:00 con una pausa de 14:00 a 15:00 y la primera candidata dura 90 minutos
+- **THEN** se coloca de 15:00 a 16:30
+
+#### Scenario: No cabe
+- **WHEN** una candidata dura 4 horas y el hueco más largo es de 2
+- **THEN** aparece entre las que no caben y las demás se colocan igualmente
+
+#### Scenario: Evento de otro ámbito
+- **WHEN** un usuario planifica «Montrel» y tiene una clase de 16:00 a 18:00 en un calendario de «Universidad»
+- **THEN** ninguna tarea se coloca de 16:00 a 18:00
+
+#### Scenario: Horario terminado
+- **WHEN** un usuario pide a las 21:00 el plan de hoy con un horario que acaba a las 20:00
+- **THEN** no se coloca ninguna tarea y todas las candidatas aparecen entre las que no caben
+
+### Requirement: Plan con el calendario sin conexión o sin conectar
+La propuesta SHALL calcularse con la copia de eventos de Synap, sin esperar al servidor de calendario, e indicar desde cuándo no se sincroniza. Sin calendario conectado, SHALL calcularse igualmente sin eventos e indicarlo.
+
+#### Scenario: Servidor caído
+- **WHEN** el servidor CalDAV no responde
+- **THEN** la propuesta usa los eventos de la copia e indica la última sincronización correcta
+
+#### Scenario: Sin calendario
+- **WHEN** un usuario sin calendario conectado pide el plan de hoy
+- **THEN** recibe las tareas colocadas en su horario y la indicación de que no hay calendario
+
+### Requirement: [FRONT] Página «Planificar»
+La web SHALL ofrecer una página para planificar hoy o mañana, con dirección propia y accesible desde un botón en «Hoy», también cuando no hay nada pendiente para hoy. SHALL abrirse con el ámbito elegido en «Hoy» y con el día de hoy, o con mañana si el horario de hoy ya terminó. SHALL permitir cambiar el día, el horario y la pausa. El horario y la pausa SHALL recordarse en ese dispositivo y ser al principio de 9:00 a 19:00 con pausa de 14:00 a 15:00. SHALL mostrar en orden de hora los eventos y las tareas propuestas, distinguiéndolos sin depender solo del color, y aparte las que no caben con su duración. Cada tarea SHALL enlazar a su detalle, y las de duración supuesta SHALL señalarlo. Sin candidatas, SHALL decirlo. Si el calendario no se sincroniza, SHALL avisarlo.
+
+#### Scenario: Abrir el plan
+- **WHEN** un usuario con «Hoy» filtrado por «Montrel» pulsa «Planificar» por la mañana
+- **THEN** ve la propuesta de hoy solo con tareas de «Montrel», junto a sus eventos
+
+#### Scenario: Horario recordado
+- **WHEN** un usuario cambia el horario a 8:00–15:00 y otro día vuelve a la página
+- **THEN** la propuesta usa el horario de 8:00 a 15:00
+
+#### Scenario: Por la noche
+- **WHEN** un usuario abre la página a las 21:30 con un horario que acaba a las 19:00
+- **THEN** la página muestra el plan de mañana
+
+#### Scenario: Móvil
+- **WHEN** un usuario abre la página en una pantalla de 375px
+- **THEN** ve el plan como una lista vertical por hora, sin desplazamiento horizontal
+
+### Requirement: [FRONT] Ajustar el plan
+Antes de aceptar, el usuario SHALL poder cambiar la hora y la duración de cada tarea propuesta, elegir su calendario y quitarla del plan. Estos ajustes no SHALL cambiar la tarea ni mover las demás. La página SHALL avisar, sin impedir aceptar, cuando una tarea coincide con un evento o con otra tarea del plan. Cada tarea SHALL proponer el calendario con el mismo criterio que «Reservar tiempo». Volver a calcular o cambiar el día, el horario, la pausa o el ámbito SHALL descartar los ajustes, pidiendo confirmación si los hay.
+
+#### Scenario: Cambiar la duración
+- **WHEN** un usuario alarga una tarea del plan de 10:00–11:00 a dos horas y la siguiente empieza a las 11:00
+- **THEN** la página avisa de que coinciden, las demás no se mueven y la duración estimada de la tarea no cambia
+
+#### Scenario: Quitar del plan
+- **WHEN** un usuario quita una tarea del plan y acepta
+- **THEN** no se reserva tiempo para ella y la tarea sigue igual
+
+#### Scenario: Recalcular con ajustes
+- **WHEN** un usuario con cambios sin aceptar pulsa «Volver a calcular»
+- **THEN** la página pide confirmación antes de descartarlos
+
+### Requirement: [FRONT] Aceptar el plan
+Aceptar SHALL reservar un bloque de tiempo por cada tarea del plan, con las reglas de `bloques-de-tiempo`, y no SHALL escribirse nada en el calendario antes de ello. El botón SHALL decir cuántos bloques se van a reservar. La página SHALL mostrar el resultado de cada tarea. Si alguna falla, las reservadas SHALL conservarse, las fallidas SHALL seguir en el plan con su motivo y reintentar SHALL enviar solo esas, sin duplicar ningún bloque. Mientras se reserva no SHALL poder aceptarse otra vez ni cambiarse el plan. Si todas se reservan, SHALL avisarlo y volver a «Hoy», con los bloques visibles si el plan es de hoy. Sin calendario conectado, SHALL sustituirse el botón por la explicación de que hace falta uno y un enlace a Configuración.
+
+#### Scenario: Plan aceptado
+- **WHEN** un usuario acepta un plan de hoy con tres tareas
+- **THEN** se crean tres eventos en su calendario y los ve en «Hoy» sin recargar la página
+
+#### Scenario: Falla una
+- **WHEN** al aceptar tres tareas la segunda falla porque su calendario no permite escribir
+- **THEN** la primera y la tercera quedan reservadas, y la segunda sigue en el plan con el motivo para elegir otro calendario y reintentar
+
+#### Scenario: Respuesta perdida
+- **WHEN** un bloque se crea pero su respuesta no llega y el usuario reintenta
+- **THEN** en el calendario hay un solo evento para esa tarea
+
+#### Scenario: Sin calendario
+- **WHEN** un usuario sin calendario conectado abre la página
+- **THEN** ve la propuesta y un enlace a Configuración en lugar del botón de aceptar

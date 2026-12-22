@@ -26,7 +26,7 @@ El cálculo vive en el dominio, en una clase estática `DayPlanner` que recibe l
 *Alternativa:* optimizar el conjunto para llenar mejor el día. Mejora poco con unas decenas de tareas, y el usuario no entendería por qué una tarea acabó donde está.
 
 ### D3. El plan se calcula en el back y se ajusta en el front
-`GET /api/plan?date=&from=&to=&breakFrom=&breakTo=&areaId=`, con las horas como `HH:mm` locales. `UserClock` las convierte a UTC, también en los días de cambio de hora. Devuelve `{ date, items, unplaced, alreadyReserved, events, calendar }`. `unplaced` se limita a 20 con su total, como las secciones de «Hoy».
+`GET /api/plan?date=&from=&to=&breakFrom=&breakTo=&areaId=`, con las horas como `HH:mm` locales. `UserClock` las convierte a UTC, también en los días de cambio de hora. Un parámetro opcional `timezone` lleva la zona del navegador, que manda si es válida; si no, se usa la guardada del usuario, que solo existe tras usar el asistente o los recordatorios. Devuelve `{ date, items, unplaced, alreadyReserved, events, calendar }`. `unplaced` se limita a 20 con su total, como las secciones de «Hoy».
 
 Los ajustes son estado de la página y no se guardan: mover una tarea no recalcula las demás, para que el plan no cambie bajo las manos del usuario. Los avisos de coincidencia salen de los datos ya cargados.
 
