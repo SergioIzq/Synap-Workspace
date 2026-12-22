@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Permite a cada usuario conectar su cuenta de calendario (un servidor CalDAV) y mantiene en Synap una copia sincronizada, de solo lectura, de los eventos de todos sus calendarios activos, para que la vista «Calendario», el asistente y el briefing los muestren al instante aunque el servidor no responda, avisando de cuándo fue la última sincronización correcta.
+Permite a cada usuario conectar su cuenta de calendario (un servidor CalDAV) y mantiene en Synap una copia sincronizada de los eventos de todos sus calendarios activos, para que la vista «Calendario», el asistente y el briefing los muestren al instante aunque el servidor no responda, avisando de cuándo fue la última sincronización correcta.
 
 ## Requirements
 
@@ -30,7 +30,7 @@ El sistema SHALL permitir conectar un calendario CalDAV indicando la URL del ser
 - **THEN** se rechaza con un mensaje en español y no se contacta con el servidor
 
 ### Requirement: Las credenciales del calendario nunca se revelan
-Las credenciales de una conexión de calendario (el usuario y la contraseña CalDAV) SHALL guardarse cifradas, SHALL usarse solo para leer el calendario de su propietario, y no SHALL devolverse en ninguna respuesta de la API ni aparecer en ningún registro. El estado de la conexión SHALL exponer solo el proveedor, la cuenta o el usuario conectado, desde cuándo, y si la conexión necesita volver a conectarse.
+Las credenciales de una conexión de calendario (el usuario y la contraseña CalDAV) SHALL guardarse cifradas, SHALL usarse solo para leer los calendarios de su propietario y para escribir en ellos los bloques de tiempo que él pide (spec `bloques-de-tiempo`), y no SHALL devolverse en ninguna respuesta de la API ni aparecer en ningún registro. El estado de la conexión SHALL exponer solo el proveedor, la cuenta o el usuario conectado, desde cuándo, y si la conexión necesita volver a conectarse.
 
 #### Scenario: Estado de la conexión
 - **WHEN** un usuario con un calendario conectado consulta su configuración
@@ -109,7 +109,7 @@ Un usuario autenticado SHALL poder tener como mucho una conexión de calendario,
 - **THEN** el sistema no ofrece esa opción ni guarda nada
 
 ### Requirement: Synap guarda una copia sincronizada de los eventos
-El sistema SHALL guardar una copia de los eventos de cada calendario activo de la conexión de un usuario, tal como los da el servidor, y SHALL mantenerla al día trayendo solo lo que cambió desde la sincronización anterior cuando el servidor lo permita. SHALL sincronizar cada 15 minutos las conexiones que no necesitan reconectarse, al conectar, al activar un calendario, cuando el usuario lo pide y antes de construir un briefing. Nunca SHALL haber dos sincronizaciones del mismo usuario a la vez, y un servidor lento no SHALL retrasar la sincronización de otros usuarios. Cada calendario SHALL actualizarse entero o no actualizarse: un fallo a medias SHALL dejar su copia como estaba. Lo que el servidor cambia o borra SHALL prevalecer sobre la copia. La sincronización SHALL ser de solo lectura: nunca SHALL crear, cambiar ni borrar nada en el servidor.
+El sistema SHALL guardar una copia de los eventos de cada calendario activo de la conexión de un usuario, tal como los da el servidor, y SHALL mantenerla al día trayendo solo lo que cambió desde la sincronización anterior cuando el servidor lo permita. SHALL sincronizar cada 15 minutos las conexiones que no necesitan reconectarse, al conectar, al activar un calendario, cuando el usuario lo pide y antes de construir un briefing. Nunca SHALL haber dos sincronizaciones del mismo usuario a la vez, y un servidor lento no SHALL retrasar la sincronización de otros usuarios. Cada calendario SHALL actualizarse entero o no actualizarse: un fallo a medias SHALL dejar su copia como estaba. Lo que el servidor cambia o borra SHALL prevalecer sobre la copia. La sincronización SHALL ser de solo lectura: nunca SHALL crear, cambiar ni borrar nada en el servidor. Lo único que Synap escribe en el servidor SHALL ser los bloques de tiempo que pide el usuario (spec `bloques-de-tiempo`), que SHALL reflejarse en la copia al momento y nunca a la vez que una sincronización del mismo usuario.
 
 #### Scenario: Evento nuevo en el servidor
 - **WHEN** el usuario añade un evento en su servidor CalDAV
@@ -130,6 +130,10 @@ El sistema SHALL guardar una copia de los eventos de cada calendario activo de l
 #### Scenario: El calendario no se modifica
 - **WHEN** Synap sincroniza el calendario de un usuario
 - **THEN** ningún evento del servidor se crea, se cambia ni se borra
+
+#### Scenario: Bloque reservado entre sincronizaciones
+- **WHEN** un usuario reserva un bloque de tiempo y después se sincroniza su calendario
+- **THEN** el bloque sigue en la copia una sola vez
 
 ### Requirement: El contenido de los eventos no sale de la copia
 Los eventos copiados SHALL usarse solo para mostrarlos a su propietario, en la vista, el asistente y el briefing. No SHALL convertirse en notas ni embeberse, y su título, descripción, ubicación o asistentes, y el contenido de un recurso o de una respuesta del servidor, no SHALL aparecer en ningún registro. Un evento o un calendario de otro usuario SHALL tratarse como inexistente.
