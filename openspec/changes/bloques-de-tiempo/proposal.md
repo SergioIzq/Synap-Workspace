@@ -9,7 +9,7 @@ Una tarea dice qué hay que hacer y para cuándo, pero no cuándo se va a hacer.
 - **[BACK]** **Bloque de tiempo**: un evento con el título de la tarea, creado en el calendario CalDAV que elige el usuario y ligado a ella. Se puede mover y quitar.
 - **[BACK]** Synap escribe por primera vez en el calendario del usuario, solo cuando él lo pide y solo sobre estos bloques. El resto de eventos sigue siendo intocable.
 - **[FRONT]** Sección «Tiempo reservado» en el detalle de la tarea, para reservar, mover y quitar.
-- **[FRONT]** En la vista «Calendario», un bloque se distingue de los demás eventos y su panel permite abrir la tarea, moverlo o quitarlo.
+- **[FRONT]** En la vista «Calendario», un bloque se distingue de los demás eventos y su panel permite abrir la tarea, moverlo o quitarlo. También se mueve arrastrándolo y se alarga o acorta tirando de su borde.
 - **[FRONT]** Configuración deja de decir que Synap nunca escribe en el calendario y explica qué escribe.
 
 ## Scope
@@ -21,7 +21,7 @@ Una tarea dice qué hay que hacer y para cuándo, pero no cuándo se va a hacer.
 ## Non-goals
 
 - Crear, editar o borrar cualquier otro evento.
-- Arrastrar bloques en la vista: necesita una dependencia nueva.
+- Arrastrar tareas al calendario para reservar, o arrastrar cualquier otro evento.
 - Bloques que se repiten, de todo el día o con aviso.
 - Proponer huecos libres o planificar automáticamente.
 - Reservar desde el asistente, Telegram o «Hoy».
@@ -43,4 +43,5 @@ Una tarea dice qué hay que hacer y para cuándo, pero no cuándo se va a hacer.
 - Repos afectados: `back` y `front`.
 - **back:** escritura en el cliente CalDAV (`PUT` y `DELETE`), comandos y consulta de bloques, y el dato del bloque en los eventos de la vista. Sin tablas ni migración.
 - **front:** sección y diálogo en el detalle de tarea, panel del evento en «Calendario» y texto de Configuración.
-- Sin dependencias nuevas. Las conexiones existentes sirven sin volver a conectar, si la contraseña guardada permite escribir.
+- Dependencia nueva en `front`: `@fullcalendar/interaction`, de la misma versión que el resto de FullCalendar.
+- Las conexiones existentes sirven sin volver a conectar, si la contraseña guardada permite escribir.

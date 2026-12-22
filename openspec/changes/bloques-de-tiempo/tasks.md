@@ -14,8 +14,9 @@
 - [ ] 2.2 Diálogo de reservar y mover, con aviso de coincidencia y error que conserva lo elegido, con tests
 - [ ] 2.3 Sección «Tiempo reservado» en el detalle de la tarea y aviso al borrar una tarea con bloques próximos, con tests
 - [ ] 2.4 Vista «Calendario»: aspecto de los bloques y acciones en el panel del evento, con tests
-- [ ] 2.5 Texto de Configuración sobre lo que Synap escribe
-- [ ] 2.6 Revisión a 375px, en escritorio y con teclado, y `npm run build` en verde
+- [ ] 2.5 Arrastrar y cambiar la duración de un bloque en «Calendario», con vuelta atrás si falla y sin afectar a los demás eventos, con tests
+- [ ] 2.6 Texto de Configuración sobre lo que Synap escribe
+- [ ] 2.7 Revisión a 375px, en escritorio y con teclado, y `npm run build` en verde
 
 ## 3. Comprobación con un calendario real (back)
 

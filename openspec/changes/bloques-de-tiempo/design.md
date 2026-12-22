@@ -63,7 +63,8 @@ La escritura usa el mismo `HttpClient`, con su defensa contra SSRF, HTTPS obliga
 ### D7. Web
 - Un único diálogo para reservar y mover, usado en el detalle de la tarea y en «Calendario». Campos nativos de fecha y hora, y duración en un selector (15, 30 y 45 minutos, 1, 1½, 2, 3 y 4 horas, más la que ya tenga el bloque si es otra).
 - El aviso de coincidencia usa `GET /api/calendar/events` del rato elegido. Es solo un aviso: si la consulta falla, no se muestra.
-- Mover se hace con el diálogo, no arrastrando: arrastrar en FullCalendar necesita `@fullcalendar/interaction`, que no está instalado, y no sirve con teclado.
+- Arrastrar y cambiar la duración usan `@fullcalendar/interaction` 6.1.15, la versión de los demás paquetes. Todo evento nace no editable y solo se habilitan los bloques con `movable`. Al soltar se llama al mismo `PUT` que el diálogo; si falla, `revert()`. El diálogo se mantiene porque arrastrar no sirve con teclado ni en la vista de agenda.
+- Mientras se guarda un bloque arrastrado no puede volver a arrastrarse, para que dos cambios seguidos no lleven el mismo `ETag`.
 - El bloque se distingue con un icono y un borde, además de su color de calendario.
 - El último calendario usado se recuerda en `localStorage`.
 

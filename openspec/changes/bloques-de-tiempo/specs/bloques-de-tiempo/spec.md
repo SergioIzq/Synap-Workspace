@@ -145,6 +145,25 @@ La vista «Calendario» SHALL distinguir los bloques del resto de eventos sin de
 - **WHEN** un usuario pulsa un evento que no es un bloque
 - **THEN** el panel no ofrece moverlo ni quitarlo
 
+### Requirement: [FRONT] Arrastrar un bloque en la vista Calendario
+En las vistas de día y de semana, la web SHALL permitir arrastrar un bloque a otra hora o a otro día conservando su duración, y cambiar su fin tirando de su borde inferior, en pasos de 15 minutos. En la vista de mes, SHALL permitir arrastrarlo a otro día conservando su hora y su duración. Al soltarlo SHALL guardarse sin pedir confirmación, con las mismas reglas que al mover. Si no puede guardarse, el bloque SHALL volver a donde estaba y SHALL mostrarse el motivo. Soltarlo en la franja de todo el día no SHALL cambiarlo. En una pantalla táctil, arrastrar SHALL empezar con una pulsación larga, para no estorbar al desplazamiento. No SHALL poder arrastrarse ningún otro evento, ninguna tarea, ni un bloque que ya terminó, que se repite o que dura todo el día. Todo lo que se hace arrastrando SHALL poder hacerse también con el diálogo.
+
+#### Scenario: Arrastrar a otro día
+- **WHEN** un usuario arrastra en la vista de semana un bloque del martes de 10:00 a 11:30 hasta el jueves a las 16:00
+- **THEN** el bloque queda el jueves de 16:00 a 17:30, también en su calendario
+
+#### Scenario: Cambiar la duración
+- **WHEN** un usuario tira del borde inferior de un bloque de 10:00 a 11:00 hasta las 12:00
+- **THEN** el bloque queda de 10:00 a 12:00
+
+#### Scenario: Fallo al soltar
+- **WHEN** un usuario arrastra un bloque y el servidor del calendario no responde
+- **THEN** el bloque vuelve a su hora anterior y se muestra el error
+
+#### Scenario: Evento normal
+- **WHEN** un usuario intenta arrastrar un evento que no es un bloque
+- **THEN** el evento no se mueve
+
 ### Requirement: [FRONT] Configuración explica qué escribe Synap
 La sección del calendario en Configuración SHALL decir que Synap lee los calendarios y que solo escribe en ellos los bloques de tiempo que el usuario reserva.
 
