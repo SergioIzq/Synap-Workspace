@@ -67,6 +67,7 @@ La escritura usa el mismo `HttpClient`, con su defensa contra SSRF, HTTPS obliga
 - Mientras se guarda un bloque arrastrado no puede volver a arrastrarse, para que dos cambios seguidos no lleven el mismo `ETag`.
 - El bloque se distingue con un icono y un borde, además de su color de calendario.
 - El último calendario usado se recuerda en `localStorage`.
+- El aviso al borrar una tarea con bloques próximos sale también al borrarla desde la lista de un elemento, no solo desde su detalle.
 
 ## Risks / Trade-offs
 
