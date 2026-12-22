@@ -27,17 +27,18 @@ Las tareas (`WorkTask`) no guardan usuario: su propiedad llega por el elemento. 
 
 ### D3. Comprobar las tareas al vincular
 
-Una consulta devuelve, de los ids que se añaden (los que no estaban ya vinculados), cuáles son del elemento del objetivo o de sus descendientes. Si falta alguno, se rechaza todo con el mismo error, sea ajeno, inexistente o de otro elemento, para no revelar cuál es el caso. Los ya vinculados no se vuelven a comprobar. Los descendientes archivados también valen: archivar no borra nada.
+De los ids que se añaden (los que no estaban ya vinculados) se consulta cuáles son del usuario y en qué elemento están, y con el `IsInSubtreeAsync` que ya existe se comprueba que cada elemento es el del objetivo o un descendiente. Si falta alguno, se rechaza todo con el mismo error, sea ajeno, inexistente o de otro elemento, para no revelar cuál es el caso. Los ya vinculados no se vuelven a comprobar. Los descendientes archivados también valen: archivar no borra nada.
 
 ### D4. API
 
 - `GET /api/areas/{id}/goals` → `{ id, title, description, targetDate, measure, startValue, currentValue, targetValue, unit, progress, tasksDone, tasksTotal, tasks: [{ id, title, status, areaName }], achievedAt }`, en el orden de la spec.
 - `POST /api/areas/{id}/goals` → id.
-- `PUT /api/goals/{id}` (campos editables), `PUT /api/goals/{id}/value`, `PUT /api/goals/{id}/tasks` (conjunto entero, idempotente).
+- `PUT /api/goals/{id}` (campos editables) y `PUT /api/goals/{id}/value`.
+- El alta y la edición aceptan `taskIds`, el conjunto entero de tareas vinculadas; ausente, no lo cambia. Así el objetivo y sus tareas se guardan juntos o no se guarda nada, sin un endpoint aparte.
 - `POST /api/goals/{id}/achieve` y `/reopen`, `DELETE /api/goals/{id}`.
 - Errores en español como constantes de `Goal`; ajeno o inexistente → 404.
 
-La lectura va con Dapper en dos consultas (objetivos y tareas vinculadas), sin paginar gracias a los límites. La forma de medir solo viaja en el `POST`.
+La lectura va con EF Core en dos consultas (objetivos y tareas vinculadas), sin paginar gracias a los límites; no necesita recorrer el árbol, así que no hace falta SQL a mano. La forma de medir solo viaja en el `POST`.
 
 ### D5. Vencido se decide en la web
 
