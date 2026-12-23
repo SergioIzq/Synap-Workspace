@@ -18,4 +18,4 @@
 
 ## 3. Comprobación con Kash real (back)
 
-- [ ] 3.1 Con una cuenta real, comparar los avisos de Synap con la campana de Kash, incluida la hora de los cargos
+- [x] 3.1 Con una cuenta real, comparar los avisos de Synap con la campana de Kash, incluida la hora de los cargos
