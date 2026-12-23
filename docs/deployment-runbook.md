@@ -44,6 +44,12 @@ Rellena en `.env`:
 - `GROQ_MODEL` — solo el modelo **por defecto** para usuarios que no hayan elegido uno. Ya no
   existe una `GROQ_API_KEY` del servidor: cada usuario configura su propia key en
   Configuración > Asistente IA, así que el asistente no te cuesta nada.
+- `KASH_BASE_URL` y `KASH_WEB_URL` — opcionales, para conectar Kash (finanzas personales). La primera
+  es la raíz de su API **sin `/api`** (p. ej. `https://kashbackend.sergioizq.com`) y la segunda su web
+  (`https://kash.sergioizq.com`). Usa siempre `https`: por ahí viaja el token de cada usuario. Kash
+  tiene que ofrecer ya los tokens con nombre y de solo lectura. Con `KASH_BASE_URL` vacía la
+  integración no se ofrece; vaciarla es también la forma de retirarla. Una dirección mal escrita
+  impide que la API arranque, y lo indica en el log.
 
 **Nunca comitees `.env`** (ya está en `.gitignore`).
 
