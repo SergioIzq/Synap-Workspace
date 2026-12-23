@@ -54,6 +54,10 @@ services:
       Telegram__BotToken: ${TELEGRAM_BOT_TOKEN:-}
       Telegram__WebhookSecret: ${TELEGRAM_WEBHOOK_SECRET:-}
       Telegram__BotUsername: ${TELEGRAM_BOT_USERNAME:-}
+      # Kash, la aplicación de finanzas (conexion-y-avisos-kash). Sin KASH_BASE_URL la integración no se
+      # ofrece y el resto funciona igual. Cada usuario pone su propio token en Configuración.
+      Kash__BaseUrl: ${KASH_BASE_URL:-}
+      Kash__WebUrl: ${KASH_WEB_URL:-}
       ASPNETCORE_URLS: http://+:80
     depends_on:
       postgres:
