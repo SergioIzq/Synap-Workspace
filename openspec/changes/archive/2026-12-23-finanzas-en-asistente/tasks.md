@@ -16,4 +16,4 @@
 
 ## 3. Comprobación con Groq real (back)
 
-- [ ] 3.1 Con clave y cuenta reales, hacer diez preguntas variadas, comparar cada cifra con Kash y anotar los fallos
+- [x] 3.1 Con clave y cuenta reales, hacer diez preguntas variadas, comparar cada cifra con Kash y anotar los fallos
