@@ -19,7 +19,7 @@ Synap llama a Kash cuando hace falta y no guarda la respuesta. Las llamadas son 
 *Alternativa:* una copia sincronizada, como la del calendario. Duplica datos sensibles y obliga a resolver qué pasa cuando difieren. *Alternativa:* compartir base de datos. Acopla los esquemas de dos productos y además son motores distintos (PostgreSQL y MySQL).
 
 ### D2. La dirección de Kash es del despliegue, no del usuario
-`Kash__BaseUrl` se configura en el servidor. Sin ella, la integración no se ofrece. Si la escribiera el usuario, el servidor haría peticiones a la dirección que cualquiera indicase. No se siguen redirecciones, para no enviar el token a otro sitio.
+`Kash__BaseUrl` se configura en el servidor. Sin ella, la integración no se ofrece. Si la escribiera el usuario, el servidor haría peticiones a la dirección que cualquiera indicase. No se siguen redirecciones, para no enviar el token a otro sitio. `Kash__WebUrl`, opcional, es la web de Kash para el enlace «Abrir Kash»: la API y la web están en dominios distintos y una no se deduce de la otra.
 
 ### D3. Token propio, cifrado y de solo lectura
 Se guarda en una tabla `kash_connections`, una fila por usuario: token cifrado, últimos cuatro caracteres, cuándo se conectó, si hay que reconectar y si el briefing la incluye. Al guardarlo se comprueba con una lectura real. Un 401 posterior marca «hay que reconectar», y una lectura correcta lo quita.
