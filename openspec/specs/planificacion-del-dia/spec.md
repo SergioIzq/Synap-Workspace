@@ -63,7 +63,7 @@ Las candidatas SHALL ordenarse así:
 - **THEN** sigue siendo candidata para el plan de hoy
 
 ### Requirement: Cómo se colocan las tareas
-Siguiendo el orden de las candidatas, cada tarea SHALL ocupar un solo rato seguido con su duración estimada, o una hora si no tiene, en el primer hueco libre donde quepa entera. Los huecos SHALL ser el horario pedido menos la pausa, los eventos con hora y las tareas ya colocadas. SHALL contar como ocupados los eventos de todos los calendarios activos, también con un ámbito elegido; los de todo el día no SHALL ocupar tiempo. Cada tarea SHALL empezar en un cuarto de hora en punto y, en el plan de hoy, nunca antes de la hora actual. Una tarea que no cabe SHALL devolverse como tal, sin partirla ni acortarla, y no SHALL impedir que se coloquen las siguientes.
+Siguiendo el orden de las candidatas, cada tarea SHALL ocupar un solo rato seguido con lo que le queda de su duración estimada (requisito «Descontar lo ya hecho»), o una hora si no tiene, en el primer hueco libre donde quepa entera. Los huecos SHALL ser el horario pedido menos la pausa, los eventos con hora, los hábitos activos con hora programados ese día y sin cumplir, el pomodoro en marcha y las tareas ya colocadas. SHALL contar como ocupados los eventos de todos los calendarios activos, los hábitos y el pomodoro en marcha, también con un ámbito elegido; los eventos de todo el día no SHALL ocupar tiempo. Un rato reservado para un elemento SHALL tratarse según el requisito «Ratos reservados para un elemento». Cada tarea SHALL empezar en un cuarto de hora en punto y, en el plan de hoy, nunca antes de la hora actual. Una tarea que no cabe SHALL devolverse como tal, sin partirla ni acortarla, y no SHALL impedir que se coloquen las siguientes.
 
 #### Scenario: Primer hueco suficiente
 - **WHEN** hay un hueco de 9:00 a 9:30 y otro de 11:00 a 13:00, y la primera candidata dura una hora
@@ -92,6 +92,22 @@ Siguiendo el orden de las candidatas, cada tarea SHALL ocupar un solo rato segui
 #### Scenario: Horario terminado
 - **WHEN** un usuario pide a las 21:00 el plan de hoy con un horario que acaba a las 20:00
 - **THEN** no se coloca ninguna tarea y todas las candidatas aparecen entre las que no caben
+
+#### Scenario: Hábito con hora
+- **WHEN** un usuario planifica un lunes y tiene «Gimnasio» los lunes de 18:00 a 19:00 sin cumplir
+- **THEN** ninguna tarea se coloca de 18:00 a 19:00
+
+#### Scenario: Hábito ya cumplido
+- **WHEN** ese usuario ya ha marcado «Gimnasio» ese día
+- **THEN** ese rato vuelve a estar libre
+
+#### Scenario: Hábito sin hora
+- **WHEN** un usuario tiene «Leer» diario y sin hora
+- **THEN** no ocupa tiempo en el plan
+
+#### Scenario: Pomodoro en marcha
+- **WHEN** un usuario pide a las 10:00 el plan de hoy con un pomodoro en marcha al que le quedan 20 minutos
+- **THEN** ninguna tarea empieza antes de las 10:30
 
 ### Requirement: Plan con el calendario sin conexión o sin conectar
 La propuesta SHALL calcularse con la copia de eventos de Synap, sin esperar al servidor de calendario, e indicar desde cuándo no se sincroniza. Sin calendario conectado, SHALL calcularse igualmente sin eventos e indicarlo.
@@ -217,3 +233,123 @@ Buscar un hueco no SHALL cambiar ninguna tarea, escribir en el calendario ni usa
 #### Scenario: Mover un bloque
 - **WHEN** se busca sitio para mover un bloque de 10:00 a 11:00 y el resto de la mañana está libre
 - **THEN** el rato de 10:00 a 11:00 cuenta como libre
+
+### Requirement: Los hábitos ocupan tiempo al buscar un hueco
+La búsqueda del primer hueco SHALL tratar los hábitos con hora como el plan del día, en cada uno de los días que recorre.
+
+#### Scenario: Hueco tras el hábito
+- **WHEN** un usuario busca una hora a partir de las 18:00 de un lunes, con un horario hasta las 21:00, y tiene «Gimnasio» de 18:00 a 19:00 sin cumplir
+- **THEN** recibe de 19:00 a 20:00
+
+#### Scenario: Día no programado
+- **WHEN** hace la misma búsqueda un martes en el que «Gimnasio» no está programado
+- **THEN** recibe de 18:00 a 19:00
+
+### Requirement: [FRONT] Hábitos en «Planificar»
+La página «Planificar» SHALL mostrar, en orden de hora junto a los eventos y las tareas, los hábitos que ocupan tiempo ese día, distinguiéndolos sin depender solo del color. SHALL avisar, sin impedir aceptar, cuando una tarea ajustada coincide con uno. Aceptar el plan no SHALL reservar nada para los hábitos.
+
+#### Scenario: Hábito en el plan
+- **WHEN** un usuario abre el plan de hoy con «Gimnasio» a las 18:00 sin cumplir
+- **THEN** lo ve a su hora entre los eventos y las tareas
+
+#### Scenario: Tarea movida encima
+- **WHEN** mueve una tarea a las 18:30
+- **THEN** la página avisa de que coincide con «Gimnasio» y permite aceptar
+
+#### Scenario: Aceptar
+- **WHEN** acepta un plan con dos tareas y un hábito
+- **THEN** se reservan dos bloques, uno por tarea
+
+### Requirement: Descontar lo ya hecho
+El plan SHALL dar a cada tarea con duración estimada el tiempo que le queda: la estimación menos todo su tiempo dedicado, redondeado hacia arriba al cuarto de hora y nunca menos de 15 minutos. Un pomodoro en marcha o en pausa en esa tarea SHALL descontarse como si terminara completo. Una tarea sin duración estimada SHALL seguir ocupando una hora. La propuesta SHALL incluir el tiempo ya dedicado, y la estimación no SHALL cambiar.
+
+#### Scenario: A medias
+- **WHEN** una tarea estimada en 2 horas tiene 50 minutos dedicados
+- **THEN** el plan le da 1 hora y 15 minutos
+
+#### Scenario: Estimación agotada
+- **WHEN** una tarea estimada en 1 hora tiene 90 minutos dedicados y sigue sin hacer
+- **THEN** el plan le da 15 minutos
+
+#### Scenario: Sin estimación
+- **WHEN** una tarea sin duración estimada tiene 25 minutos dedicados
+- **THEN** el plan le da una hora, señalada como supuesta
+
+### Requirement: El pomodoro en marcha ocupa tiempo al buscar un hueco
+La búsqueda del primer hueco SHALL tratar como ocupado, desde ahora, el tiempo que le queda al pomodoro en marcha o en pausa.
+
+#### Scenario: Hueco tras el pomodoro
+- **WHEN** un usuario libre todo el día busca a las 10:00 una hora y le quedan 20 minutos de pomodoro
+- **THEN** recibe de 10:30 a 11:30
+
+### Requirement: [FRONT] Tiempo ya hecho en «Planificar»
+La página «Planificar» SHALL indicar en cada tarea con tiempo dedicado y duración estimada cuánto lleva hecho de lo estimado, también en las que no caben.
+
+#### Scenario: Tarea a medias
+- **WHEN** el plan coloca una tarea de 2 horas con 50 minutos hechos
+- **THEN** la página muestra que dura 1 hora y 15 minutos y que lleva 50 minutos de 2 horas
+
+### Requirement: Ratos reservados para un elemento
+Un rato reservado para un elemento SHALL servir para colocar las tareas de ese elemento y de sus descendientes, y contar como ocupado para las demás. Cada tarea SHALL buscar primero sitio entero dentro de sus ratos y, si no cabe, en el primer hueco del día, con esos ratos como libres. El horario, la pausa, los eventos, los hábitos, el pomodoro en marcha y las tareas ya colocadas SHALL respetarse también dentro. Los ratos no SHALL cambiar qué tareas son candidatas ni su orden.
+
+#### Scenario: Tarea de un descendiente
+- **WHEN** «Universidad» tiene reservado de 16:00 a 18:00, el día está libre desde las 9:00 y «Práctica 2», de «Cálculo», dura una hora
+- **THEN** se coloca de 16:00 a 17:00
+
+#### Scenario: Tarea de otro ámbito
+- **WHEN** la siguiente candidata es de «Trabajo» y solo queda libre de 16:00 a 18:00
+- **THEN** no se coloca ahí y aparece entre las que no caben
+
+#### Scenario: Varias en el mismo rato
+- **WHEN** dos tareas de «Universidad» duran 75 y 45 minutos
+- **THEN** se colocan de 16:00 a 17:15 y de 17:15 a 18:00
+
+#### Scenario: No cabe dentro
+- **WHEN** una tarea de «Universidad» dura 3 horas y la mañana está libre
+- **THEN** se coloca en el primer hueco de la mañana
+
+#### Scenario: Evento dentro del rato
+- **WHEN** dentro del rato de 16:00 a 18:00 hay una tutoría de 16:00 a 16:30
+- **THEN** la primera tarea de «Universidad» empieza a las 16:30
+
+#### Scenario: Fuera del horario
+- **WHEN** el horario acaba a las 19:00 y el rato de «Universidad» es de 20:00 a 22:00
+- **THEN** no se coloca ninguna tarea en él
+
+#### Scenario: Repetido en el calendario
+- **WHEN** el usuario hizo que el rato se repita cada martes en su aplicación de calendario y pide el plan de un martes
+- **THEN** las tareas de «Universidad» se colocan en el rato de ese martes
+
+#### Scenario: Elemento archivado
+- **WHEN** el elemento de un rato está archivado
+- **THEN** el rato cuenta como ocupado para todas las tareas
+
+#### Scenario: Sin tareas que colocar
+- **WHEN** «Universidad» tiene un rato y ninguna de sus tareas es candidata
+- **THEN** el rato queda sin tareas y sigue ocupado para las demás
+
+### Requirement: Primer hueco para una tarea con ratos de su ámbito
+Al buscar el primer hueco para una tarea, los ratos reservados para su elemento o un ancestro no SHALL contar como ocupados. Al buscarlo para reservar o mover un rato de un elemento, todos los demás SHALL contar como ocupados. Un elemento inexistente o de otro usuario SHALL rechazarse como inexistente.
+
+#### Scenario: Dentro del rato de su ámbito
+- **WHEN** el día está ocupado salvo el rato de «Universidad» de 16:00 a 18:00 y se busca una hora para «Práctica 2», de «Cálculo»
+- **THEN** el resultado es de 16:00 a 17:00
+
+#### Scenario: Tarea de otro ámbito
+- **WHEN** en ese mismo día se busca una hora para una tarea de «Trabajo»
+- **THEN** el resultado no cae de 16:00 a 18:00
+
+### Requirement: [FRONT] Ratos reservados en «Planificar»
+La página «Planificar» SHALL distinguir los ratos reservados para un elemento del resto de eventos, sin depender solo del color, y mostrar en orden de hora las tareas colocadas en ellos. No SHALL avisar de coincidencia entre una tarea y un rato de su elemento o de un ancestro; con uno de otro elemento, SHALL avisar como con cualquier evento. Aceptar el plan SHALL conservar los ratos.
+
+#### Scenario: Tareas en su rato
+- **WHEN** el plan coloca «Práctica 2» a las 16:00, dentro del rato de «Universidad»
+- **THEN** la página muestra el rato y la tarea sin avisar de coincidencia
+
+#### Scenario: Movida al rato de otro
+- **WHEN** el usuario mueve una tarea de «Trabajo» a las 16:00
+- **THEN** la página avisa de que coincide con «Universidad» y permite aceptar
+
+#### Scenario: Aceptar
+- **WHEN** acepta el plan
+- **THEN** se reserva un bloque para cada tarea y el rato de «Universidad» sigue igual
