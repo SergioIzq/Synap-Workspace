@@ -87,7 +87,7 @@ El sistema SHALL permitir archivar y restaurar cualquier elemento. Archivar un e
 - **THEN** el sistema lo rechaza con un mensaje en español
 
 ### Requirement: Borrar un elemento vacío
-El sistema SHALL permitir borrar un elemento solo cuando no tiene hijos, archivados o no, ni tareas, ni objetivos, conseguidos o no; en otro caso SHALL rechazarlo con un mensaje en español que sugiera archivarlo. Al borrar un elemento, las notas que colgaban de él SHALL conservarse sin elemento.
+El sistema SHALL permitir borrar un elemento solo cuando no tiene hijos, archivados o no, ni tareas, ni objetivos, conseguidos o no, ni sesiones de pomodoro; en otro caso SHALL rechazarlo con un mensaje en español que sugiera archivarlo. Al borrar un elemento, las notas que colgaban de él SHALL conservarse sin elemento.
 
 #### Scenario: Elemento con contenido
 - **WHEN** un usuario intenta borrar un cliente que tiene proyectos
@@ -100,6 +100,10 @@ El sistema SHALL permitir borrar un elemento solo cuando no tiene hijos, archiva
 #### Scenario: Elemento vacío con notas
 - **WHEN** un usuario borra un elemento sin hijos, tareas ni objetivos del que cuelga una nota
 - **THEN** el elemento desaparece y la nota sigue existiendo sin elemento
+
+#### Scenario: Elemento con tiempo dedicado
+- **WHEN** un usuario intenta borrar un elemento sin hijos, tareas ni objetivos en el que hizo un pomodoro
+- **THEN** el sistema lo rechaza indicando que tiene contenido y que puede archivarse
 
 ### Requirement: Contadores de pendientes y progreso por elemento
 Para cada elemento no archivado, el sistema SHALL informar del número de tareas pendientes (por hacer o en curso) y del número de tareas hechas y totales, contando las del propio elemento y las de todos sus descendientes no archivados. Los contadores SHALL reflejar cualquier cambio de tareas o elementos en cuanto el usuario vuelve a consultar el árbol.
@@ -160,3 +164,14 @@ La web SHALL ofrecer una página por elemento con su ruta de ancestros navegable
 #### Scenario: Elemento inexistente
 - **WHEN** un usuario abre la dirección de un elemento que no existe o es de otro usuario
 - **THEN** la web muestra que no se encontró, con una forma de volver a los ámbitos
+
+### Requirement: [FRONT] Tiempo dedicado en la página de elemento
+La página de un elemento SHALL mostrar el tiempo dedicado esta semana y en total, con el de sus descendientes, y permitir empezar un pomodoro en él si no está archivado. Sin tiempo dedicado, SHALL ofrecer solo empezar. Si el tiempo no puede leerse, el resto de la página SHALL verse igualmente.
+
+#### Scenario: Ámbito con asignaturas
+- **WHEN** esta semana un usuario dedicó 2 horas a «Cálculo» y 1 a «Física», y abre «Universidad»
+- **THEN** ve 3 horas esta semana
+
+#### Scenario: Mover un elemento
+- **WHEN** mueve «Cálculo» a otro ámbito
+- **THEN** su tiempo dedicado cuenta en el ámbito nuevo y deja de contar en «Universidad»
