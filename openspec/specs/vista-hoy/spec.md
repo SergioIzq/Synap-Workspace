@@ -100,7 +100,7 @@ La web SHALL ofrecer una página «Hoy» en `/app/hoy`, que SHALL ser el destino
 - **THEN** «Leer» aparece cumplido y su racha se actualiza sin recargar la página
 
 ### Requirement: [FRONT] Línea de tiempo del día
-La página «Hoy» SHALL situar los eventos y los recordatorios del día en una línea de tiempo según su hora, con el color de su calendario en los eventos, su título y su hora, y su calendario y su lugar accesibles. SHALL cubrir al menos de 8:00 a 22:00 y ampliarse hasta incluir lo que quede fuera. SHALL señalar la hora actual, avanzar con ella y distinguir lo que ya ha terminado. Los eventos que se solapan SHALL verse todos, sin taparse. Los de todo el día SHALL mostrarse aparte, sin hora. Un evento que empieza antes o termina después del día SHALL recortarse al día. En móvil SHALL mostrarse como una lista vertical en orden de hora. Con más eventos o recordatorios de los que envía la consulta, SHALL indicar cuántos faltan y enlazar a su página. Si el calendario no se sincroniza, SHALL avisarlo. Sin eventos ni recordatorios, la línea SHALL omitirse.
+La página «Hoy» SHALL situar los eventos, los recordatorios y los hábitos con hora del día en una línea de tiempo según su hora, con el color de su calendario en los eventos, su título y su hora, y su calendario y su lugar accesibles. SHALL cubrir al menos de 8:00 a 22:00 y ampliarse hasta incluir lo que quede fuera. SHALL señalar la hora actual, avanzar con ella y distinguir lo que ya ha terminado. Un hábito SHALL distinguirse de un evento y verse como hecho solo si está cumplido, no porque haya pasado su hora. Los elementos que se solapan SHALL verse todos, sin taparse. Los de todo el día SHALL mostrarse aparte, sin hora. Un evento que empieza antes o termina después del día SHALL recortarse al día. En móvil SHALL mostrarse como una lista vertical en orden de hora. Con más eventos o recordatorios de los que envía la consulta, SHALL indicar cuántos faltan y enlazar a su página. Si el calendario no se sincroniza, SHALL avisarlo. Sin eventos, recordatorios ni hábitos con hora, la línea SHALL omitirse.
 
 #### Scenario: Eventos y hora actual
 - **WHEN** son las 13:35 y un usuario tiene una reunión de 10:00 a 11:00 y una clase de 16:00 a 18:00
@@ -124,11 +124,19 @@ La página «Hoy» SHALL situar los eventos y los recordatorios del día en una 
 
 #### Scenario: Línea en móvil
 - **WHEN** un usuario abre «Hoy» en una pantalla de 375px
-- **THEN** ve los eventos y recordatorios en una lista vertical por hora, sin desplazamiento horizontal
+- **THEN** ve los eventos, recordatorios y hábitos con hora en una lista vertical por hora, sin desplazamiento horizontal
 
 #### Scenario: Lector de pantalla
 - **WHEN** un usuario recorre la línea con un lector de pantalla
-- **THEN** oye los eventos y recordatorios en orden de hora, cada uno con su hora
+- **THEN** oye los eventos, recordatorios y hábitos con hora en orden de hora, cada uno con su hora
+
+#### Scenario: Hábito con hora
+- **WHEN** un usuario tiene «Gimnasio» de 18:00 a 19:00 hoy
+- **THEN** aparece en la línea en ese rato y se distingue de un evento
+
+#### Scenario: Hábito pasado sin cumplir
+- **WHEN** son las 20:00 y no ha marcado «Gimnasio»
+- **THEN** aparece en la línea sin verse como hecho, y al marcarlo pasa a verse como hecho sin recargar la página
 
 ### Requirement: [FRONT] Sección «Dinero» en «Hoy»
 Con Kash conectado y sin filtro por ámbito, «Hoy» SHALL mostrar los avisos de Kash (spec `conexion-kash`) en una sección «Dinero»: primero las cuentas que quedarán en negativo, después los cargos de hoy y mañana, los presupuestos superados y las subidas de precio, con un enlace para abrir Kash. La sección SHALL cargarse sin retrasar el resto de la página. Sin conexión o sin avisos no SHALL mostrarse. Si Kash no responde, SHALL decirlo en una línea; si hay que reconectar, SHALL enlazar a Configuración. El riesgo no SHALL indicarse solo con el color.
@@ -148,3 +156,14 @@ Con Kash conectado y sin filtro por ámbito, «Hoy» SHALL mostrar los avisos de
 #### Scenario: Con un ámbito elegido
 - **WHEN** el usuario filtra «Hoy» por «Montrel»
 - **THEN** la sección «Dinero» no aparece
+
+### Requirement: Hora de los hábitos en «Hoy»
+Cada hábito de la consulta «Hoy» SHALL incluir su hora y su duración si las tiene, y la sección «Hábitos» de la página SHALL mostrar esa hora. Los hábitos con hora SHALL seguir en esa sección, donde se marcan.
+
+#### Scenario: Con hora
+- **WHEN** «Gimnasio», a las 18:00, está programado hoy
+- **THEN** la sección «Hábitos» lo muestra con su hora y permite marcarlo
+
+#### Scenario: Sin hora
+- **WHEN** «Leer» no tiene hora
+- **THEN** aparece en la sección «Hábitos» y no en la línea de tiempo
