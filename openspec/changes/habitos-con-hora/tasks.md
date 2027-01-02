@@ -5,8 +5,8 @@
 - [x] 1.3 Consulta `GET /api/habits/occurrences`, con un test por escenario de «Consultar los hábitos por fechas»
 - [x] 1.4 Hora y duración en los hábitos de «Hoy», con su test
 - [x] 1.5 Hábitos como tiempo ocupado en el plan del día y en el primer hueco, y su lista en la respuesta del plan, con tests de cumplido, no programado, archivado, plan de un ámbito, varias semanas y cambio de hora
-- [ ] 1.6 Tests de integración de los campos nuevos, de las apariciones y de los hábitos de otro usuario, y corregir en `HabitsApiTests` la comprobación de `completionRate`, que espera un nulo que la API omite
-- [ ] 1.7 `dotnet build Synap.slnx` y tests en verde
+- [x] 1.6 Tests de integración de los campos nuevos, de las apariciones y de los hábitos de otro usuario, y corregir en `HabitsApiTests` la comprobación de `completionRate`, que espera un nulo que la API omite
+- [x] 1.7 `dotnet build Synap.slnx` y tests en verde
 
 ## 2. Frontend (front)
 
