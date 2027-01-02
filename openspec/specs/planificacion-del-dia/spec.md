@@ -63,7 +63,7 @@ Las candidatas SHALL ordenarse así:
 - **THEN** sigue siendo candidata para el plan de hoy
 
 ### Requirement: Cómo se colocan las tareas
-Siguiendo el orden de las candidatas, cada tarea SHALL ocupar un solo rato seguido con su duración estimada, o una hora si no tiene, en el primer hueco libre donde quepa entera. Los huecos SHALL ser el horario pedido menos la pausa, los eventos con hora y las tareas ya colocadas. SHALL contar como ocupados los eventos de todos los calendarios activos, también con un ámbito elegido; los de todo el día no SHALL ocupar tiempo. Cada tarea SHALL empezar en un cuarto de hora en punto y, en el plan de hoy, nunca antes de la hora actual. Una tarea que no cabe SHALL devolverse como tal, sin partirla ni acortarla, y no SHALL impedir que se coloquen las siguientes.
+Siguiendo el orden de las candidatas, cada tarea SHALL ocupar un solo rato seguido con su duración estimada, o una hora si no tiene, en el primer hueco libre donde quepa entera. Los huecos SHALL ser el horario pedido menos la pausa, los eventos con hora, los hábitos activos con hora programados ese día y sin cumplir, y las tareas ya colocadas. SHALL contar como ocupados los eventos de todos los calendarios activos y los hábitos, también con un ámbito elegido; los eventos de todo el día no SHALL ocupar tiempo. Cada tarea SHALL empezar en un cuarto de hora en punto y, en el plan de hoy, nunca antes de la hora actual. Una tarea que no cabe SHALL devolverse como tal, sin partirla ni acortarla, y no SHALL impedir que se coloquen las siguientes.
 
 #### Scenario: Primer hueco suficiente
 - **WHEN** hay un hueco de 9:00 a 9:30 y otro de 11:00 a 13:00, y la primera candidata dura una hora
@@ -92,6 +92,18 @@ Siguiendo el orden de las candidatas, cada tarea SHALL ocupar un solo rato segui
 #### Scenario: Horario terminado
 - **WHEN** un usuario pide a las 21:00 el plan de hoy con un horario que acaba a las 20:00
 - **THEN** no se coloca ninguna tarea y todas las candidatas aparecen entre las que no caben
+
+#### Scenario: Hábito con hora
+- **WHEN** un usuario planifica un lunes y tiene «Gimnasio» los lunes de 18:00 a 19:00 sin cumplir
+- **THEN** ninguna tarea se coloca de 18:00 a 19:00
+
+#### Scenario: Hábito ya cumplido
+- **WHEN** ese usuario ya ha marcado «Gimnasio» ese día
+- **THEN** ese rato vuelve a estar libre
+
+#### Scenario: Hábito sin hora
+- **WHEN** un usuario tiene «Leer» diario y sin hora
+- **THEN** no ocupa tiempo en el plan
 
 ### Requirement: Plan con el calendario sin conexión o sin conectar
 La propuesta SHALL calcularse con la copia de eventos de Synap, sin esperar al servidor de calendario, e indicar desde cuándo no se sincroniza. Sin calendario conectado, SHALL calcularse igualmente sin eventos e indicarlo.
@@ -217,3 +229,29 @@ Buscar un hueco no SHALL cambiar ninguna tarea, escribir en el calendario ni usa
 #### Scenario: Mover un bloque
 - **WHEN** se busca sitio para mover un bloque de 10:00 a 11:00 y el resto de la mañana está libre
 - **THEN** el rato de 10:00 a 11:00 cuenta como libre
+
+### Requirement: Los hábitos ocupan tiempo al buscar un hueco
+La búsqueda del primer hueco SHALL tratar los hábitos con hora como el plan del día, en cada uno de los días que recorre.
+
+#### Scenario: Hueco tras el hábito
+- **WHEN** un usuario busca una hora a partir de las 18:00 de un lunes, con un horario hasta las 21:00, y tiene «Gimnasio» de 18:00 a 19:00 sin cumplir
+- **THEN** recibe de 19:00 a 20:00
+
+#### Scenario: Día no programado
+- **WHEN** hace la misma búsqueda un martes en el que «Gimnasio» no está programado
+- **THEN** recibe de 18:00 a 19:00
+
+### Requirement: [FRONT] Hábitos en «Planificar»
+La página «Planificar» SHALL mostrar, en orden de hora junto a los eventos y las tareas, los hábitos que ocupan tiempo ese día, distinguiéndolos sin depender solo del color. SHALL avisar, sin impedir aceptar, cuando una tarea ajustada coincide con uno. Aceptar el plan no SHALL reservar nada para los hábitos.
+
+#### Scenario: Hábito en el plan
+- **WHEN** un usuario abre el plan de hoy con «Gimnasio» a las 18:00 sin cumplir
+- **THEN** lo ve a su hora entre los eventos y las tareas
+
+#### Scenario: Tarea movida encima
+- **WHEN** mueve una tarea a las 18:30
+- **THEN** la página avisa de que coincide con «Gimnasio» y permite aceptar
+
+#### Scenario: Aceptar
+- **WHEN** acepta un plan con dos tareas y un hábito
+- **THEN** se reservan dos bloques, uno por tarea
